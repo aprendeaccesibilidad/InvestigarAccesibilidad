@@ -1,5 +1,6 @@
 /* Estilos aislados: no cambian la presentación de los componentes existentes. */
 #oa-root[hidden],#oa-nav[hidden]{display:none!important}
+.oa-profile-filter{max-width:34rem;margin:1rem 0 1.25rem;padding:1rem;border:1px solid #c8c8c8;border-radius:12px;background:#fff}.oa-profile-filter label{display:block;margin-bottom:.4rem;font-weight:700}.oa-profile-filter select{font:inherit;width:100%;padding:.65rem;border:1px solid #555;border-radius:5px;background:#fff;color:#171717}.oa-profile-filter .oa-note{margin:.5rem 0 0}.oa-publication-date{margin:0 0 1rem;padding:1rem 1.15rem;border-left:6px solid #830051;border-radius:8px;background:#f5e8f0;color:#171717;font-size:1.15rem;font-weight:700}.oa-publication-date time{display:block;margin-top:.2rem;font-size:1.35rem}
 #oa-nav{display:grid;gap:.4rem}
 .oa-section{scroll-margin-top:6rem;margin-block:2rem}
 .oa-panel{border:1px solid #c8c8c8;border-radius:12px;padding:clamp(1rem,3vw,1.6rem);margin-block:1rem;background:#fff;color:#171717;min-width:0}
