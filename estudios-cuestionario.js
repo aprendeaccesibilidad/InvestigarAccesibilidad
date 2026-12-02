@@ -453,13 +453,13 @@
   $('study-next').hidden=groups[index].contains($('study-contact'));
   $('study-review-toggle').hidden=!isReview;
   const action=$('study-back').parentElement;
+  const messages=$('submission-messages');
   action.classList.toggle('is-review',isReview);
+  action.insertBefore($('study-back'),$('study-next'));
   if (isReview) {
-   action.insertBefore($('study-back'),$('study-next'));
-   $('study-panels').before(action);
+   $('study-panels').before(messages,action);
   } else {
-   action.insertBefore($('study-back'),$('study-next'));
-   $('submission-error').after(action);
+   $('study-answers').append(messages,action);
   }
   $('study-steps').replaceChildren(...groups.map((panel,i)=>{
    const li=el('li','',{class:i===index?'current':i<index?'done':''});
