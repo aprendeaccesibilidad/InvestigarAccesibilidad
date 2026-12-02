@@ -1,7 +1,6 @@
-/* Observatorio de estudios 1.5. Configurar la URL de la implementación web existente. */
+/* Observatorio de estudios 1.5. La URL del servicio se configura en datos/config.json. */
 (() => {
 'use strict';
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzIqWcNwRVOVp1CpLvvdKLVbE9KKoDzwdwcRNxEKsayFEPoxetW8zrzpi4THjPkCgNz/exec';
 const definitions = {
   "E1": [
     {
@@ -1040,9 +1039,46 @@ function render(snapshot,id,profileKey='all'){if(profileKey!=='all')snapshot={..
 
  if(typeof window.renderObservatorioAciertos==='function'){try{const filteredSnapshot={...snapshot,studies:{...snapshot.studies,[id]:study}};if(profileKey!=='all')filteredSnapshot.aciertosE2=null;window.renderObservatorioAciertos(filteredSnapshot);}catch(err){console.error('Error al representar indicadores adicionales',err);}}
 }
-async function load(){const status=$('results-status');if(!status)return;const id=$('profile-questions')?'E1':'E2';status.textContent='Cargando los resultados…';let timer;
- try{if(APPS_SCRIPT_URL==='PEGA_AQUI_LA_URL_EXEC')throw new Error('Configura APPS_SCRIPT_URL en observatorio-estudios.js con la URL de la aplicación web de Apps Script (/exec).');const url=new URL(APPS_SCRIPT_URL);if(url.protocol!=='https:'||url.hostname!=='script.google.com'||!url.pathname.endsWith('/exec'))throw new Error('La URL debe ser la de la implementación web de Apps Script, terminada en /exec.');url.searchParams.set('action','observatorio');url.searchParams.set('_',Date.now().toString());const ctrl=new AbortController();timer=setTimeout(()=>ctrl.abort(),20000);const response=await fetch(url,{signal:ctrl.signal,cache:'no-store',credentials:'omit'});if(!response.ok)throw new Error('El servidor respondió con HTTP '+response.status);const snapshot=await response.json();if(snapshot.ok!==true)throw new Error('El servicio no publica resultados. Comprueba PUBLICAR_OBSERVATORIO y ejecuta publicarObservatorio.');if(!snapshot.studies?.[id])throw new Error('El JSON no contiene el estudio solicitado.');if(snapshot.versions?.[id]!=='1.5')throw new Error('La versión de los datos no coincide con la versión 1.5.');const filter=$('profile-filter');if(filter&&!filter.dataset.bound){filter.addEventListener('change',()=>render(snapshot,id,filter.value));filter.dataset.bound='true';}render(snapshot,id,filter?.value||'all');}
- catch(err){console.error('Observatorio:',err);status.textContent='No hay datos.';}finally{clearTimeout(timer);}}
+async function load() {
+ const status = $('results-status');
+ if (!status) return;
+ const id = $('profile-questions') ? 'E1' : 'E2';
+ status.textContent = 'Cargando los resultados…';
+ const controller = new AbortController();
+ const request = {signal:controller.signal, cache:'no-store', credentials:'omit'};
+ const timer = setTimeout(() => controller.abort(), 20000);
+ try {
+  const configResponse = await fetch('datos/config.json', request);
+  if (!configResponse.ok) throw new Error('No se pudo cargar datos/config.json.');
+  const {submitUrl} = await configResponse.json();
+  if (typeof submitUrl !== 'string' || !submitUrl.trim()) {
+   throw new Error('Configura submitUrl en datos/config.json con la URL /exec de Apps Script.');
+  }
+  const url = new URL(submitUrl);
+  if (url.protocol !== 'https:' || url.hostname !== 'script.google.com' || !url.pathname.endsWith('/exec')) {
+   throw new Error('submitUrl debe ser la URL de la implementación web de Apps Script, terminada en /exec.');
+  }
+  url.searchParams.set('action', 'observatorio');
+  url.searchParams.set('_', Date.now().toString());
+  const response = await fetch(url, request);
+  if (!response.ok) throw new Error('El servidor respondió con HTTP ' + response.status);
+  const snapshot = await response.json();
+  if (snapshot.ok !== true) throw new Error('El servicio no publica resultados. Comprueba PUBLICAR_OBSERVATORIO y ejecuta publicarObservatorio.');
+  if (!snapshot.studies?.[id]) throw new Error('El JSON no contiene el estudio solicitado.');
+  if (snapshot.versions?.[id] !== '1.5') throw new Error('La versión de los datos no coincide con la versión 1.5.');
+  const filter = $('profile-filter');
+  if (filter && !filter.dataset.bound) {
+   filter.addEventListener('change', () => render(snapshot, id, filter.value));
+   filter.dataset.bound = 'true';
+  }
+  render(snapshot, id, filter?.value || 'all');
+ } catch (error) {
+  console.error('Observatorio:', error);
+  status.textContent = 'No hay datos.';
+ } finally {
+  clearTimeout(timer);
+ }
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load,{once:true});else load();
 })();
 
