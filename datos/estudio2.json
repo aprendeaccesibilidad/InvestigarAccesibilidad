@@ -126,7 +126,7 @@
         },
         {
           "id": "P02B",
-          "text": "¿Cuál es el nombre de la asignatura, el curso o el programa?",
+          "text": "¿Cuál es el nombre de la asignatura, el curso, el programa o la institución?",
           "required": false,
           "type": "text",
           "maxLength": 150,
