@@ -100,6 +100,44 @@
           ]
         },
         {
+          "id": "P02A",
+          "text": "¿Qué tipo de formación cursas?",
+          "required": false,
+          "type": "single",
+          "options": [
+            {"id": "o01", "label": "Formación Profesional"},
+            {"id": "o02", "label": "Grado"},
+            {"id": "o03", "label": "Otro postgrado (especialización o diploma)"},
+            {"id": "o04", "label": "Máster"},
+            {"id": "o05", "label": "Doctorado"},
+            {"id": "o06", "label": "Microcredencial"},
+            {"id": "o07", "label": "Otro tipo de formación"},
+            {"id": "o08", "label": "Prefiero no indicarlo"}
+          ],
+          "instructions": [
+            "Si cursas varias formaciones, selecciona aquella desde la que participas en el estudio."
+          ],
+          "visibility": {
+            "question": "P02",
+            "operator": "containsAny",
+            "optionIds": ["o01"],
+            "whenHidden": "not_applicable"
+          }
+        },
+        {
+          "id": "P02B",
+          "text": "¿Cuál es el nombre de la asignatura, el curso o el programa?",
+          "required": false,
+          "type": "text",
+          "maxLength": 150,
+          "visibility": {
+            "question": "P02A",
+            "operator": "containsAny",
+            "optionIds": ["o01", "o02", "o03", "o04", "o05", "o06", "o07"],
+            "whenHidden": "not_applicable"
+          }
+        },
+        {
           "id": "P03",
           "text": "¿En qué áreas trabajas, estudias o investigas?",
           "required": true,
