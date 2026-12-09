@@ -1,127 +1,221 @@
 <!doctype html>
 <html lang="es">
-<head><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T7JVJGSD"></script><script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#830051"><meta name="description" content="Investigación sobre conocimientos y competencias, aprendizaje y formación, y experiencia profesional en accesibilidad digital."><title>Inicio - Investigar Accesibilidad Digital</title><link rel="stylesheet" href="styles.css?v=portal-43"></head>
-<body><a class="skip" href="#contenido">Saltar al contenido</a><div class="topline"></div>
-<header class="site-header"><div class="container header-row"><a class="brand" href="index.html" aria-label="Ir al inicio de Investigar Accesibilidad Digital"><span class="brand-identity"><span class="brand-copy"><strong>Investigar<br><span class="brand-accent">Accesibilidad</span><br><span class="brand-digital">Digital</span></strong></span></span></a><nav class="nav" aria-label="Navegación principal"><a href="#inicio" data-site-item="inicio" aria-current="page">Inicio</a><a href="#estudios" data-site-item="estudios">Estudios</a><a href="#observatorios" data-site-item="observatorios">Observatorios</a><a href="#proyecto" data-site-item="proyecto">Sobre el proyecto</a></nav></div></header>
-<main tabindex="-1" id="contenido" class="home">
- <section id="inicio" class="hero page-hero" tabindex="-1" aria-labelledby="hero-h">
-  <div class="container hero-wide-copy">
-   <div class="hero-copy-block">
-    <h1 id="hero-h">Investigar la <span class="brand-accent">Accesibilidad</span> <span class="hero-digital">Digital</span></h1>
-    <p>Investigamos los conocimientos y competencias en accesibilidad digital, cómo se adquieren y desarrollan, y cómo se aplican en la experiencia y la práctica profesional.</p>
-    <div class="button-row">
-     <a class="button" href="#estudios">Participar en la investigación</a>
-     <a class="button outline" href="#observatorios">Explorar los observatorios</a>
-    </div>
-   </div>
+  <head>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T7JVJGSD"></script>
+    <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());</script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#830051">
+    <meta name="description" content="Investigación sobre las necesidades y barreras de las personas al usar tecnología y sobre cómo se aprende, evalúa y aplica la accesibilidad digital.">
+    <title>Investigar la Accesibilidad Digital</title><link rel="icon" type="image/svg+xml" href="assets/iad-favicon.svg">
+    <link rel="stylesheet" href="portada.css">
+    <style>
+      .footer { background: #251621; color: #fff; }
+      .footer a { color: inherit; }
+      .footer a:focus-visible { outline-color: #fff; box-shadow: none; }
+      .footer .footer-institution { display: flex; }
+      footer .wrap.footer-institutions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .75rem;
+        padding-block-start: 1rem;
+        margin-block-start: 1.25rem;
+        border-block-start: 1px solid #a28a9b;
+      }
+      .footer-institution {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-self: start;
+        gap: .5rem;
+        min-width: 0;
+      }
+      .footer-institution + .footer-institution {
+        align-items: flex-end;
+        justify-self: end;
+        text-align: end;
+      }
+      .footer-institution-logo {
+        display: grid;
+        place-items: center;
+        width: clamp(5rem, 15vw, 7.5rem);
+        height: 5.5rem;
+        padding: .55rem;
+        border-radius: .5rem;
+        background: #fff;
+      }
+      .footer-institution-logo img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 4.4rem;
+        object-fit: contain;
+      }
+      .footer-institution-name { max-width: 26ch; overflow-wrap: anywhere; }
+      .footer-institution:focus-visible { outline-color: #fff; }
+    </style>
+    <link rel="stylesheet" href="iad-cabecera.css">
+</head>
+  <!-- a11y: needs manual verification — recorrer la portada con lector de pantalla y confirmar el foco visible al navegar por los enlaces. -->
+  <body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <div class="iad-topline"></div>
+<header class="site-header iad-header">
+  <div class="iad-header-row">
+    <a class="iad-brand" href="index.html">
+      <span>Investigar</span>
+      <span class="iad-brand-accent">Accesibilidad</span>
+      <span>Digital</span>
+    </a>
+    <nav class="iad-header-nav" aria-label="Navegación principal">
+      <a href="index.html" data-site-item="inicio" aria-current="page">Inicio</a>
+      <a href="estudios.html" data-site-item="estudios">Estudios</a>
+      <a href="observatorio.html" data-site-item="observatorios">Observatorios</a>
+      <a href="sobre-el-proyecto.html" data-site-item="proyecto">Sobre el proyecto</a>
+    </nav>
   </div>
- </section>
+</header>
+    <main id="contenido" class="home" tabindex="-1">
+      <section class="hero" id="inicio" tabindex="-1">
+        <div class="wrap">
+          <div>
+            <div class="eyebrow">Investigación · Universitat de Lleida</div>
+            <h1>Investigar <span>Accesibilidad</span> Digital</h1>
+            <p class="lead">Investigamos qué necesitan las personas para usar la tecnología y qué barreras encuentran en su vida cotidiana. También estudiamos cómo se aprende, se evalúa y se aplica la accesibilidad digital en la formación, el trabajo y las organizaciones.</p>
+            <div class="actions">
+              <a class="btn" href="#estudios">Ver estudios</a>
+              <a class="btn secondary" href="#observatorios">Consultar resultados</a>
+            </div>
+            <p class="meta">Una iniciativa del grupo de investigación GRIHO · UdL</p>
+          </div>
+          <img class="art" src="assets/investigar-accesibilidad.svg" width="440" height="275" alt="Una lupa destaca el símbolo universal de accesibilidad junto a un gráfico que representa las aportaciones de personas, profesionales y organizaciones.">
+        </div>
+      </section>
+      <section class="section" id="estudios" tabindex="-1">
+        <div class="wrap">
+          <h2>Estudios</h2>
+          <div class="cards">
+            <article class="study">
+              <svg class="symbol" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12a18 18 0 0 0 18 0m-9 1v2"/></svg>
+              <h3>Profesionales</h3>
+              <p class="study-card-topic">Trayectoria y práctica profesional</p>
+              <p class="study-card-question">¿Cómo se incorpora la accesibilidad digital en la actividad profesional?</p>
+              <p class="study-card-objective">Conocer la experiencia, la formación y las prácticas de quienes trabajan en accesibilidad digital o la aplican en su actividad.</p>
+              <p class="study-card-duration"><strong>Duración estimada</strong> 10 minutos</p>
+              <a class="btn" id="participa" href="participa-estudios.html?estudio=E3.1">Empezar el cuestionario para profesionales</a>
+            </article>
+            <article class="study">
+              <svg class="symbol" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 22h18M5 22V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v18M10 22v-4h4v4M9 6h1m4 0h1M9 10h1m4 0h1M9 14h1m4 0h1"/></svg>
+              <h3>Organizaciones</h3>
+              <p class="study-card-topic">Compromiso y prácticas organizativas</p>
+              <p class="study-card-question">¿Cómo incorporan las organizaciones la accesibilidad digital?</p>
+              <p class="study-card-objective">Conocer las prácticas, los recursos y el compromiso de las organizaciones en materia de accesibilidad digital.</p>
+              <p class="study-card-duration"><strong>Duración estimada</strong> 10 minutos</p>
+              <a class="btn" href="cuestionario.html?estudio=E4.1">Empezar el cuestionario para organizaciones</a>
+            </article>
+            <article class="study" id="casos-wcag" tabindex="-1">
+              <svg class="symbol" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>
+              <h3>Casos WCAG</h3>
+              <p class="study-card-topic">Conocimientos demostrados de las WCAG</p>
+              <p class="study-card-question">¿Cómo se interpretan y aplican los criterios WCAG?</p>
+              <p class="study-card-objective">Evaluar cómo estudiantes, docentes, investigadores y profesionales aplican los criterios WCAG en seis casos prácticos.</p>
+              <p class="study-card-duration"><strong>Duración estimada</strong> 25 minutos</p>
+              <a class="btn" href="participa-estudios.html?estudio=ET.2">Empezar los casos WCAG</a>
+            </article>
+            <article class="study" id="encuesta-ia" tabindex="-1">
+              <svg class="symbol" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M8 2v2.5m8-2.5v2.5M8 19.5V22m8-2.5V22M1 12h2.5m17 0H23M8 9v6m4 0v-4a2 2 0 0 1 4 0v4m-4-2.5h4"/></svg>
+              <h3>IA y accesibilidad</h3>
+              <p class="study-card-topic">Usos, competencias y formación</p>
+              <p class="study-card-question">¿Cómo se utiliza la IA en accesibilidad digital y qué necesidades genera?</p>
+              <p class="study-card-objective">Conocer los usos, las barreras y las necesidades de formación en IA y accesibilidad en todos los perfiles. Incluye una consulta voluntaria sobre necesidades formativas.</p>
+              <p class="study-card-duration"><strong>Duración estimada</strong> 15 minutos</p>
+              <a class="btn" href="cuestionario.html?estudio=ET.3">Empezar el cuestionario de IA</a>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="section topics">
+        <div class="wrap">
+          <h2>¿Qué investigamos?</h2>
+          <div class="cards">
+            <article class="topic">
+              <svg aria-hidden="true" focusable="false" class="symbol" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="6" width="30" height="22" rx="3"/><path d="M12 36h12m-5-8v8"/><rect x="29" y="20" width="13" height="22" rx="3"/><path d="M34 37h3"/></svg>
+              <h3>Uso de la tecnología y necesidades de las personas</h3>
+              <p>Uso cotidiano de dispositivos y servicios digitales, dificultades de acceso y apoyos que facilitan su uso.</p>
+            </article>
+            <article class="topic">
+              <svg aria-hidden="true" class="symbol" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="20" cy="20" r="12"/><path d="m29 29 12 12M14 20l4 4 8-9"/>
+              </svg>
+              <h3>Conocimientos y competencias</h3>
+              <p>Comprensión, interpretación y evaluación de la accesibilidad digital.</p>
+            </article>
+            <article class="topic">
+              <svg aria-hidden="true" class="symbol" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 10q10-4 21 3 11-7 21-3v28q-11-4-21 3-11-7-21-3zM24 13v28"/>
+              </svg>
+              <h3>Aprendizaje y formación</h3>
+              <p>Adquisición de conocimientos, desarrollo de competencias y necesidades formativas.</p>
+            </article>
+            <article class="topic">
+              <svg aria-hidden="true" class="symbol" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="15" width="38" height="27" rx="3"/><path d="M17 15V8h14v7M5 26h38M20 26v5h8v-5"/>
+              </svg>
+              <h3>Experiencia y práctica profesional</h3>
+              <p>Trayectoria y aplicación de la accesibilidad digital en el ámbito profesional.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="section results" id="observatorios" tabindex="-1">
+        <div class="wrap">
+          <h2>Observatorio de Accesibilidad Digital</h2>
+          <p class="intro">Consulta los resultados agregados de las encuestas.</p>
+          <div class="actions">
+            <a class="btn secondary" href="observatorio-estudio-1.html">Profesionales</a>
+            <a class="btn secondary" href="observatorio.html#perfil-organizacion">Organizaciones</a>
+            <a class="btn secondary" href="observatorio-estudio-2.html">Casos WCAG</a>
+            <a class="btn secondary" href="observatorio.html#ia-accesibilidad">IA y accesibilidad</a>
+          </div>
+        </div>
+      </section>
+      <section class="section about" id="proyecto" tabindex="-1">
+        <div class="wrap">
+          <div>
+            <div class="eyebrow">Investigación universitaria</div>
+            <h2>Conocimiento para una sociedad digital inclusiva.</h2>
+          </div>
+          <div>
+            <p>Investigar la Accesibilidad Digital es una iniciativa del <a href="https://griho.udl.cat/">grupo de investigación GRIHO</a> de la <a href="https://www.udl.cat/">Universitat de Lleida</a>. Su finalidad es comprender qué necesitan las personas para acceder a la tecnología y utilizarla en su vida cotidiana, y cómo se adquieren y aplican las competencias en accesibilidad digital.</p>
+            <p>Compartimos los resultados para facilitar la difusión y la transferencia del conocimiento científico.</p>
+            <a class="btn" href="sobre-el-proyecto.html">Conoce el proyecto</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <strong>Investigar Accesibilidad Digital</strong>
+        <div>
+          <a href="accesibilidad.html">Accesibilidad</a>
+          <a href="sobre-el-proyecto.html#contacto">Contacto</a>
+        </div>
+      </div>
+      <div class="wrap footer-institutions">
+        <a class="footer-institution" href="https://www.udl.cat/">
+         <span class="footer-institution-logo"><img src="assets/logo-udl.png" width="4629" height="3642" alt="" loading="lazy" decoding="async"></span>
+         <span class="footer-institution-name" lang="ca">Universitat de Lleida</span>
+        </a>
+        <a class="footer-institution" href="https://griho.udl.cat/">
+         <span class="footer-institution-logo"><img src="assets/logo-griho.png" width="335" height="255" alt="" loading="lazy" decoding="async"></span>
+         <span class="footer-institution-name">Grupo de Investigación en Interacción Persona-Ordenador e Integración de Datos</span>
+        </a>
+       </div>
+    </footer>
+    <script src="mobile-nav.js?v=secciones-6"></script>
+  <nav class="mobile-bottom-nav" aria-label="Navegación móvil principal">
+ <a href="index.html" data-mobile-item="inicio" aria-current="page"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Inicio</span></a>
+ <a href="estudios.html" data-mobile-item="estudios"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5v-1h6v1M9 11h6M9 15h4"/></svg></span><span>Estudios</span></a>
+ <a href="observatorio.html" data-mobile-item="observatorios"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 20h18M5 17v-6h4v6M10 17V5h4v12M15 17V9h4v8"/><path d="M5 11h4M10 5h4M15 9h4"/></svg></span><span>Observatorios</span></a>
+ <a href="sobre-el-proyecto.html" data-mobile-item="proyecto"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6a9 9 0 0 0-9-2v15a9 9 0 0 1 9 2 9 9 0 0 1 9-2V4a9 9 0 0 0-9 2v15"/></svg></span><span>Sobre el proyecto</span></a>
 
- <section class="section home-udl-section" aria-labelledby="estudios">
-  <div class="container">
-   <div class="section-head home-section-head home-section-band">
-    <h2 id="estudios" tabindex="-1">Estudios</h2>
-    <p>Tu experiencia y tus conocimientos nos ayudan a comprender el estado actual de la accesibilidad digital.</p>
-   </div>
-   <div class="grid-2">
-    <article class="card home-study-preview" aria-labelledby="home-study-profile">
-     <span class="landing-card-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"  aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.7"/><path d="M5.5 16v-.5a3 3 0 0 1 6 0v.5M14 10h4m-4 4h4"/></svg></span>
-     <h3 id="home-study-profile">Perfil y experiencia en accesibilidad digital</h3>
-     <p>Cuéntanos cómo te has formado y qué experiencia tienes en accesibilidad digital.</p>
-     <ul class="study-directory-topics">
-      <li>Trayectoria académica y profesional.</li>
-      <li>Formación y formas de aprender.</li>
-      <li>Herramientas y prácticas de evaluación.</li>
-     </ul>
-     <p class="home-study-status"><strong>Duración estimada:</strong> 5 minutos.</p>
-     <a class="button" id="participa" href="participa-estudios.html">Empezar el cuestionario de perfil</a>
-    </article>
-    <article class="card home-study-preview" aria-labelledby="home-study-wcag">
-     <span class="landing-card-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"  aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18m-14 6 2 2 3-4m3 1h3m-3 3h3"/></svg></span>
-     <h3 id="home-study-wcag">Comprensión y aplicación de las pautas WCAG</h3>
-     <p>Evalúa seis casos prácticos y comparte cómo interpretas los criterios de accesibilidad.</p>
-     <ul class="study-directory-topics">
-      <li>Evaluación del cumplimiento de los criterios.</li>
-      <li>Confianza y dificultad al responder.</li>
-      <li>Identificación de las personas potencialmente afectadas por cada situación.</li>
-     </ul>
-     <p class="home-study-status"><strong>Duración estimada:</strong> 25 minutos.</p>
-     <a class="button" href="participa-estudios.html?estudio=E2">Empezar los casos WCAG</a>
-    </article>
-   </div>
-  </div>
- </section>
-
- <section class="section home-alternate" aria-labelledby="home-topics">
-  <div class="container">
-   <h2 id="home-topics" tabindex="-1">¿Qué investigamos?</h2>
-   <div class="about-cards">
-    <article class="card"><h3>Conocimientos y competencias</h3><p>Comprensión, interpretación y evaluación de la accesibilidad digital.</p></article>
-    <article class="card"><h3>Aprendizaje y formación</h3><p>Adquisición de conocimientos, desarrollo de competencias y necesidades formativas.</p></article>
-    <article class="card"><h3>Experiencia y práctica profesional</h3><p>Trayectoria, experiencia y aplicación de la accesibilidad digital en el ámbito profesional.</p></article>
-   </div>
-  </div>
- </section>
-
- <section class="section home-udl-section" aria-labelledby="observatorios">
-  <div class="container">
-   <div class="section-head home-section-head home-section-band">
-    <h2 id="observatorios" tabindex="-1">Observatorios de Accesibilidad Digital</h2>
-    <p>Consulta los resultados de nuestras investigaciones.</p>
-   </div>
-   <div class="grid-2">
-    <article class="card home-study-preview" aria-labelledby="results-card-profile">
-     <span class="landing-card-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"  aria-hidden="true" focusable="false"><circle cx="8" cy="6.5" r="2.5"/><path d="M3 15v-1a5 5 0 0 1 9-3M3 20h18m-12 0v-5m5 5v-7m5 7V9"/></svg></span>
-     <p class="landing-study-label">Estudio 1</p>
-     <h3 id="results-card-profile">Perfil y experiencia en accesibilidad digital</h3>
-     <p>Consulta los resultados sobre trayectoria, formación y práctica profesional.</p>
-     <a class="button outline" href="observatorio-estudio-1.html">Ver resultados del cuestionario de perfil</a>
-    </article>
-    <article class="card home-study-preview" aria-labelledby="results-card-wcag">
-     <span class="landing-card-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"  aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 8 1.5 1.5L11 7m2 2h4m-10 5 1.5 1.5L11 13m2 2h4"/></svg></span>
-     <p class="landing-study-label">Estudio 2</p>
-     <h3 id="results-card-wcag">Comprensión y aplicación de las pautas WCAG</h3>
-     <p>Consulta cómo se evaluaron los seis casos y la confianza y dificultad percibidas.</p>
-     <a class="button outline" href="observatorio-estudio-2.html">Ver resultados de los casos WCAG</a>
-    </article>
-   </div>
-  </div>
- </section>
-
- <section id="proyecto" class="section home-alternate" aria-labelledby="home-about" tabindex="-1">
-  <div class="container">
-   <h2 id="home-about" tabindex="-1">Sobre el proyecto</h2>
-   <p>Investigar la Accesibilidad Digital es una iniciativa del <a href="https://griho.udl.cat/">grupo de investigación GRIHO</a> de la <a href="https://www.udl.cat/">Universitat de Lleida (UdL)</a> que tiene como finalidad ampliar el conocimiento científico en el ámbito de la accesibilidad digital.</p>
-   <p>A través de diferentes estudios, <strong>se recogen y analizan datos para conocer cómo las personas adquieren conocimientos, desarrollan competencias, comprenden y aplican los principios y estándares de accesibilidad digital.</strong></p>
-   <p>Los resultados se comparten a través del Observatorio de Accesibilidad Digital, facilitando la consulta de datos, la difusión de resultados y la transferencia del conocimiento científico.</p>
-   <div class="button-row"><a class="button outline" href="sobre-el-proyecto.html">Conoce el proyecto</a></div>
-  </div>
- </section>
-</main><footer class="footer">
- <div class="container footer-row">
-  <div><strong>Investigar Accesibilidad Digital</strong></div>
-  <nav class="portal-footer-links" aria-label="Enlaces del pie de página">
-   <a href="accesibilidad.html">Accesibilidad</a>
-   <a href="sobre-el-proyecto.html#contacto">Contacto</a>
-  </nav>
- </div>
- <div class="container footer-institutions">
-  <a class="footer-institution" href="https://www.udl.cat/">
-   <span class="footer-institution-logo"><img src="assets/logo-udl.png" width="4629" height="3642" alt="" loading="lazy" decoding="async"></span>
-   <span class="footer-institution-name" lang="ca">Universitat de Lleida</span>
-  </a>
-  <a class="footer-institution" href="https://griho.udl.cat/">
-   <span class="footer-institution-logo"><img src="assets/logo-griho.png" width="335" height="255" alt="" loading="lazy" decoding="async"></span>
-   <span class="footer-institution-name" lang="ca">Grup de Recerca en Interacció Persona Ordinador i Integració de Dades</span>
-  </a>
- </div>
-</footer>
-
-<script src="mobile-nav.js?v=secciones-6"></script>
-<nav class="mobile-bottom-nav" aria-label="Navegación móvil principal">
- <a href="#inicio" data-mobile-item="inicio" aria-current="page"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Inicio</span></a>
- <a href="#estudios" data-mobile-item="estudios"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5v-1h6v1M9 11h6M9 15h4"/></svg></span><span>Estudios</span></a>
- <a href="#observatorios" data-mobile-item="observatorios"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 20h18M5 17v-6h4v6M10 17V5h4v12M15 17V9h4v8"/><path d="M5 11h4M10 5h4M15 9h4"/></svg></span><span>Observatorios</span></a>
- <a href="#proyecto" data-mobile-item="proyecto"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6.5C9.5 5 6.5 5 3 6v13c3.5-1 6.5-1 9 .5 2.5-1.5 5.5-1.5 9-.5V6c-3.5-1-6.5-1-9 .5Z"/><path d="M12 6.5v13"/></svg></span><span>Sobre el proyecto</span></a>
-
- </nav></body></html>
+ </nav>
+</body>
+</html>

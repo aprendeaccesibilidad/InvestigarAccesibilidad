@@ -1,0 +1,1254 @@
+{
+  "schemaVersion": "1.0",
+  "language": "es",
+  "id": "E4.1",
+  "version": "0.3",
+  "title": "Perfil de organización",
+  "description": "Queremos conocer cómo tu organización considera e incorpora la accesibilidad digital.",
+  "sourceDocument": "E4.1_Perfil_Organizaciones_V0.2_PreValidacion.docx",
+  "status": "prevalidacion",
+  "requireConsentBeforeStart": true,
+  "durationMinutes": 10,
+  "durationEstimate": {
+    "minimumMinutes": 8,
+    "maximumMinutes": 10,
+    "pendingPilot": true
+  },
+  "startInstructions": [
+    "Entendemos por accesibilidad digital que las personas, incluidas las personas con discapacidad, puedan utilizar productos, servicios y contenidos digitales en igualdad de condiciones.",
+    "Responde sobre la organización o unidad en la que trabajas; si desconoces algún aspecto, selecciona «No lo sé»."
+  ],
+  "researchQuestion": "¿Cómo se posicionan las organizaciones ante la accesibilidad digital y cómo varía según su contexto?",
+  "studyObject": "Compromiso y prácticas organizativas.",
+  "analysisNotes": {
+    "maturityScore": false,
+    "ordinalPositioning": "P16",
+    "organisationScope": [
+      "organizacion_completa",
+      "unidad"
+    ],
+    "unknownSeparate": true,
+    "closedQuestionRequiredness": "El documento indica que P00 y P25 son opcionales; no explicita la obligatoriedad de las demás preguntas cerradas."
+  },
+  "sections": [
+    {
+      "id": "A",
+      "title": "Caracterización",
+      "questions": [
+        {
+          "id": "P00",
+          "text": "¿Cómo has conocido este estudio?",
+          "emphasis": ["conocido este estudio"],
+          "type": "single",
+          "required": false,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Congreso, seminario o jornada profesional"
+            },
+            {
+              "id": "o02",
+              "label": "LinkedIn"
+            },
+            {
+              "id": "o03",
+              "label": "Otras redes sociales"
+            },
+            {
+              "id": "o04",
+              "label": "Comunidades o asociaciones profesionales"
+            },
+            {
+              "id": "o05",
+              "label": "Recomendación de compañeros, docentes o profesionales"
+            },
+            {
+              "id": "o06",
+              "label": "Otros canales (especificar)",
+              "allowOtherText": true
+            }
+          ]
+        },
+        {
+          "id": "P01",
+          "text": "¿A qué tipo de organización perteneces?",
+          "emphasis": ["tipo de organización"],
+          "type": "single",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Empresa privada"
+            },
+            {
+              "id": "o02",
+              "label": "Administración pública"
+            },
+            {
+              "id": "o03",
+              "label": "Universidad o centro educativo"
+            },
+            {
+              "id": "o04",
+              "label": "Centro de investigación"
+            },
+            {
+              "id": "o05",
+              "label": "Entidad sin ánimo de lucro"
+            },
+            {
+              "id": "o06",
+              "label": "Profesional autónomo"
+            },
+            {
+              "id": "o07",
+              "label": "Otro (especificar en un campo de texto)",
+              "allowOtherText": true
+            }
+          ]
+        },
+        {
+          "id": "P02",
+          "text": "¿En qué sector desarrolla principalmente su actividad?",
+          "emphasis": ["sector"],
+          "type": "single",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Tecnología y telecomunicaciones"
+            },
+            {
+              "id": "o02",
+              "label": "Diseño, comunicación y marketing"
+            },
+            {
+              "id": "o03",
+              "label": "Educación y formación"
+            },
+            {
+              "id": "o04",
+              "label": "Investigación e innovación"
+            },
+            {
+              "id": "o05",
+              "label": "Administración y servicios públicos"
+            },
+            {
+              "id": "o06",
+              "label": "Comercio y servicios"
+            },
+            {
+              "id": "o07",
+              "label": "Banca, finanzas y seguros"
+            },
+            {
+              "id": "o08",
+              "label": "Salud y servicios sociales"
+            },
+            {
+              "id": "o09",
+              "label": "Industria y energía"
+            },
+            {
+              "id": "o10",
+              "label": "Transporte, turismo y ocio"
+            },
+            {
+              "id": "o11",
+              "label": "Cultura y medios"
+            },
+            {
+              "id": "o12",
+              "label": "Otro",
+              "allowOtherText": true
+            }
+          ]
+        },
+        {
+          "id": "P03",
+          "text": "¿Cuántas personas trabajan en la organización o unidad sobre la que respondes?",
+          "emphasis": ["Cuántas personas trabajan"],
+          "type": "single",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "1"
+            },
+            {
+              "id": "o02",
+              "label": "2–9"
+            },
+            {
+              "id": "o03",
+              "label": "10–49"
+            },
+            {
+              "id": "o04",
+              "label": "50–249"
+            },
+            {
+              "id": "o05",
+              "label": "250–999"
+            },
+            {
+              "id": "o06",
+              "label": "1.000 o más"
+            },
+            {
+              "id": "o07",
+              "label": "No lo sé"
+            }
+          ]
+        },
+        {
+          "id": "P04",
+          "text": "¿En qué país se encuentra principalmente la organización o unidad?",
+          "emphasis": ["país"],
+          "type": "country",
+          "required": null,
+          "optionsSource": "country_catalog",
+          "options": [
+            {
+              "id": "other",
+              "label": "Otro",
+              "allowOtherText": true
+            },
+            {
+              "id": "unknown",
+              "label": "No lo sé"
+            }
+          ],
+          "supplementaryField": {
+            "id": "P04_REGION",
+            "type": "text",
+            "required": false,
+            "labels": {
+              "ES": "Provincia",
+              "default": "Región o división territorial equivalente"
+            },
+            "specialOptions": [
+              {
+                "id": "prefer_not_to_answer",
+                "label": "Prefiero no responder"
+              },
+              {
+                "id": "unknown",
+                "label": "No lo sé"
+              }
+            ],
+            "omitWhenCountry": [
+              "unknown"
+            ]
+          }
+        },
+        {
+          "id": "P05",
+          "text": "¿Cuáles son tus funciones principales?",
+          "emphasis": ["funciones principales"],
+          "type": "multiple",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Dirección o gerencia"
+            },
+            {
+              "id": "o02",
+              "label": "Gestión de proyectos"
+            },
+            {
+              "id": "o03",
+              "label": "Diseño/UX"
+            },
+            {
+              "id": "o04",
+              "label": "Desarrollo tecnológico"
+            },
+            {
+              "id": "o05",
+              "label": "Evaluación y calidad"
+            },
+            {
+              "id": "o06",
+              "label": "Accesibilidad digital"
+            },
+            {
+              "id": "o07",
+              "label": "Comunicación y contenidos"
+            },
+            {
+              "id": "o08",
+              "label": "Recursos humanos y formación"
+            },
+            {
+              "id": "o09",
+              "label": "Compras o contratación"
+            },
+            {
+              "id": "o10",
+              "label": "Jurídico y cumplimiento"
+            },
+            {
+              "id": "o11",
+              "label": "Otra",
+              "allowOtherText": true
+            }
+          ]
+        },
+        {
+          "id": "P06",
+          "text": "¿Qué nivel de responsabilidad tienes en la organización?",
+          "emphasis": ["nivel de responsabilidad"],
+          "type": "single",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Sin responsabilidad de gestión"
+            },
+            {
+              "id": "o02",
+              "label": "Responsable de equipo o proyecto"
+            },
+            {
+              "id": "o03",
+              "label": "Mando intermedio"
+            },
+            {
+              "id": "o04",
+              "label": "Alta dirección o gerencia"
+            },
+            {
+              "id": "o05",
+              "label": "Propietario/a o autónomo/a"
+            },
+            {
+              "id": "o06",
+              "label": "Otro / no aplica"
+            }
+          ]
+        },
+        {
+          "id": "P07",
+          "text": "¿Con qué recursos digitales trabaja la organización, ya sea desarrollándolos, utilizándolos o adquiriéndolos?",
+          "emphasis": ["recursos digitales"],
+          "type": "multiple",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Sitios web y aplicaciones web"
+            },
+            {
+              "id": "o02",
+              "label": "Aplicaciones móviles"
+            },
+            {
+              "id": "o03",
+              "label": "Documentos digitales"
+            },
+            {
+              "id": "o04",
+              "label": "Multimedia"
+            },
+            {
+              "id": "o05",
+              "label": "Plataformas educativas"
+            },
+            {
+              "id": "o06",
+              "label": "Software interno"
+            },
+            {
+              "id": "o07",
+              "label": "Comercio electrónico"
+            },
+            {
+              "id": "o08",
+              "label": "Sistemas basados en IA"
+            },
+            {
+              "id": "o09",
+              "label": "Otros",
+              "allowOtherText": true
+            },
+            {
+              "id": "o10",
+              "label": "Ninguno",
+              "exclusive": true
+            },
+            {
+              "id": "o11",
+              "label": "No lo sé",
+              "exclusive": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Sensibilización, percepción y motivaciones",
+      "questions": [
+        {
+          "id": "P08",
+          "text": "¿Cuánta confianza tienes en tus propios conocimientos sobre accesibilidad digital?",
+          "emphasis": ["tus propios conocimientos"],
+          "type": "single",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Nada",
+              "score": 1
+            },
+            {
+              "id": "o02",
+              "label": "Poco",
+              "score": 2
+            },
+            {
+              "id": "o03",
+              "label": "Moderadamente",
+              "score": 3
+            },
+            {
+              "id": "o04",
+              "label": "Bastante",
+              "score": 4
+            },
+            {
+              "id": "o05",
+              "label": "Mucho",
+              "score": 5
+            },
+            {
+              "id": "o06",
+              "label": "No lo sé"
+            }
+          ]
+        },
+        {
+          "id": "P09",
+          "text": "¿Cuánta confianza tienes en los conocimientos sobre accesibilidad digital de tu organización?",
+          "emphasis": ["conocimientos sobre accesibilidad digital de tu organización"],
+          "type": "single",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Nada",
+              "score": 1
+            },
+            {
+              "id": "o02",
+              "label": "Poco",
+              "score": 2
+            },
+            {
+              "id": "o03",
+              "label": "Moderadamente",
+              "score": 3
+            },
+            {
+              "id": "o04",
+              "label": "Bastante",
+              "score": 4
+            },
+            {
+              "id": "o05",
+              "label": "Mucho",
+              "score": 5
+            },
+            {
+              "id": "o06",
+              "label": "No lo sé"
+            }
+          ]
+        },
+        {
+          "id": "P10",
+          "text": "¿Qué importancia atribuye tu organización a la accesibilidad digital?",
+          "emphasis": ["importancia"],
+          "type": "single",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Ninguna",
+              "score": 1
+            },
+            {
+              "id": "o02",
+              "label": "Baja",
+              "score": 2
+            },
+            {
+              "id": "o03",
+              "label": "Moderada",
+              "score": 3
+            },
+            {
+              "id": "o04",
+              "label": "Alta",
+              "score": 4
+            },
+            {
+              "id": "o05",
+              "label": "Muy alta",
+              "score": 5
+            },
+            {
+              "id": "o06",
+              "label": "No lo sé"
+            }
+          ]
+        },
+        {
+          "id": "P11",
+          "text": "En comparación con otras actividades, ¿qué prioridad concede actualmente tu organización a la accesibilidad digital?",
+          "emphasis": ["prioridad concede actualmente"],
+          "type": "single",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Muy baja",
+              "score": 1
+            },
+            {
+              "id": "o02",
+              "label": "Baja",
+              "score": 2
+            },
+            {
+              "id": "o03",
+              "label": "Media",
+              "score": 3
+            },
+            {
+              "id": "o04",
+              "label": "Alta",
+              "score": 4
+            },
+            {
+              "id": "o05",
+              "label": "Muy alta",
+              "score": 5
+            },
+            {
+              "id": "o06",
+              "label": "No lo sé"
+            }
+          ]
+        },
+        {
+          "id": "P12",
+          "text": "¿Qué beneficios considera tu organización que puede aportar la accesibilidad digital?",
+          "emphasis": ["beneficios"],
+          "type": "multiple",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Inclusión e igualdad de acceso"
+            },
+            {
+              "id": "o02",
+              "label": "Mejor experiencia de usuario"
+            },
+            {
+              "id": "o03",
+              "label": "Mayor calidad de productos y servicios"
+            },
+            {
+              "id": "o04",
+              "label": "Mejor reputación"
+            },
+            {
+              "id": "o05",
+              "label": "Ampliación del mercado"
+            },
+            {
+              "id": "o06",
+              "label": "Ventaja competitiva"
+            },
+            {
+              "id": "o07",
+              "label": "Reducción de riesgos normativos"
+            },
+            {
+              "id": "o08",
+              "label": "Menor coste de correcciones posteriores"
+            },
+            {
+              "id": "o09",
+              "label": "Innovación"
+            },
+            {
+              "id": "o10",
+              "label": "Inclusión laboral"
+            },
+            {
+              "id": "o11",
+              "label": "No identifica beneficios",
+              "exclusive": true
+            },
+            {
+              "id": "o12",
+              "label": "Otro",
+              "allowOtherText": true
+            },
+            {
+              "id": "o13",
+              "label": "No lo sé",
+              "exclusive": true
+            }
+          ]
+        },
+        {
+          "id": "P13",
+          "text": "¿Cuáles son las principales motivaciones de tu organización para considerar la accesibilidad digital?",
+          "emphasis": ["principales motivaciones"],
+          "type": "multiple",
+          "required": null,
+          "maxSelections": 3,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Cumplimiento legal"
+            },
+            {
+              "id": "o02",
+              "label": "Inclusión e igualdad de oportunidades"
+            },
+            {
+              "id": "o03",
+              "label": "Valores o responsabilidad social"
+            },
+            {
+              "id": "o04",
+              "label": "Calidad y experiencia de usuario"
+            },
+            {
+              "id": "o05",
+              "label": "Demanda de clientes o usuarios"
+            },
+            {
+              "id": "o06",
+              "label": "Requisitos de contratación"
+            },
+            {
+              "id": "o07",
+              "label": "Acceso a mercados"
+            },
+            {
+              "id": "o08",
+              "label": "Reputación"
+            },
+            {
+              "id": "o09",
+              "label": "Innovación"
+            },
+            {
+              "id": "o10",
+              "label": "Necesidades del personal"
+            },
+            {
+              "id": "o11",
+              "label": "No existe motivación específica",
+              "exclusive": true
+            },
+            {
+              "id": "o12",
+              "label": "Otra",
+              "allowOtherText": true
+            },
+            {
+              "id": "o13",
+              "label": "No lo sé",
+              "exclusive": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Compromiso e implicación",
+      "questions": [
+        {
+          "id": "P14",
+          "text": "¿En qué medida apoya la dirección la incorporación de la accesibilidad digital?",
+          "emphasis": ["apoya la dirección"],
+          "type": "single",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Nada",
+              "score": 1
+            },
+            {
+              "id": "o02",
+              "label": "Poco",
+              "score": 2
+            },
+            {
+              "id": "o03",
+              "label": "Moderadamente",
+              "score": 3
+            },
+            {
+              "id": "o04",
+              "label": "Bastante",
+              "score": 4
+            },
+            {
+              "id": "o05",
+              "label": "Mucho",
+              "score": 5
+            },
+            {
+              "id": "o06",
+              "label": "No aplica"
+            },
+            {
+              "id": "o07",
+              "label": "No lo sé"
+            }
+          ]
+        },
+        {
+          "id": "P15",
+          "text": "¿Desde cuándo se tiene en cuenta la accesibilidad digital en la organización?",
+          "emphasis": ["Desde cuándo"],
+          "type": "single",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Todavía no se tiene en cuenta"
+            },
+            {
+              "id": "o02",
+              "label": "Menos de 1 año"
+            },
+            {
+              "id": "o03",
+              "label": "1–3 años"
+            },
+            {
+              "id": "o04",
+              "label": "4–5 años"
+            },
+            {
+              "id": "o05",
+              "label": "6–10 años"
+            },
+            {
+              "id": "o06",
+              "label": "Más de 10 años"
+            },
+            {
+              "id": "o07",
+              "label": "No lo sé"
+            }
+          ]
+        },
+        {
+          "id": "P16",
+          "text": "¿Qué situación describe mejor la relación actual de tu organización con la accesibilidad digital?",
+          "emphasis": ["relación actual"],
+          "type": "single",
+          "required": true,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Todavía no se considera"
+            },
+            {
+              "id": "o02",
+              "label": "Existe interés, pero no se han iniciado actuaciones"
+            },
+            {
+              "id": "o03",
+              "label": "Se actúa cuando aparece una necesidad o exigencia"
+            },
+            {
+              "id": "o04",
+              "label": "Se están iniciando actuaciones planificadas para incorporarla"
+            },
+            {
+              "id": "o05",
+              "label": "Se incorpora habitualmente en diferentes actividades"
+            },
+            {
+              "id": "o06",
+              "label": "Forma parte de la estrategia de la organización"
+            },
+            {
+              "id": "o07",
+              "label": "No lo sé"
+            }
+          ]
+        },
+        {
+          "id": "P17",
+          "text": "¿Con qué cuenta hoy tu organización para trabajar la accesibilidad digital?",
+          "emphasis": ["trabajar la accesibilidad digital"],
+          "presentation": "grouped-matrix",
+          "type": "matrix",
+          "required": null,
+          "instructions": [
+            "Marca una respuesta por cada elemento. En la declaración de accesibilidad, indica solo si está publicada."
+          ],
+          "options": [
+            {
+              "id": "o01",
+              "label": "Sí"
+            },
+            {
+              "id": "o02",
+              "label": "No"
+            },
+            {
+              "id": "o03",
+              "label": "No lo sé"
+            },
+            {
+              "id": "o04",
+              "label": "No aplica"
+            }
+          ],
+          "rows": [
+            {
+              "id": "R01",
+              "text": "Una persona o un equipo responsable de la accesibilidad digital"
+            },
+            {
+              "id": "R02",
+              "text": "Un compromiso formal o una política de accesibilidad digital"
+            },
+            {
+              "id": "R03",
+              "text": "Un presupuesto reservado para accesibilidad digital"
+            },
+            {
+              "id": "R04",
+              "text": "Tiempo reservado en la jornada laboral para tareas de accesibilidad digital"
+            },
+            {
+              "id": "R05",
+              "text": "Formación en accesibilidad digital para el personal"
+            },
+            {
+              "id": "R06",
+              "text": "Una declaración de accesibilidad publicada para al menos un producto o servicio digital"
+            }
+          ]
+        },
+        {
+          "id": "P18",
+          "text": "¿Qué actuaciones relacionadas con la accesibilidad digital ha realizado tu organización durante los últimos 12 meses?",
+          "emphasis": ["últimos 12 meses"],
+          "type": "multiple",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Sensibilización"
+            },
+            {
+              "id": "o02",
+              "label": "Formación"
+            },
+            {
+              "id": "o03",
+              "label": "Definición de requisitos o planificación"
+            },
+            {
+              "id": "o04",
+              "label": "Diseño accesible"
+            },
+            {
+              "id": "o05",
+              "label": "Desarrollo accesible"
+            },
+            {
+              "id": "o06",
+              "label": "Evaluación de accesibilidad"
+            },
+            {
+              "id": "o07",
+              "label": "Corrección de barreras"
+            },
+            {
+              "id": "o08",
+              "label": "Creación de contenidos y documentos accesibles"
+            },
+            {
+              "id": "o09",
+              "label": "Consulta o colaboración con personas con discapacidad"
+            },
+            {
+              "id": "o10",
+              "label": "Adquisición de productos o servicios accesibles"
+            },
+            {
+              "id": "o11",
+              "label": "Definición de políticas o planes"
+            },
+            {
+              "id": "o12",
+              "label": "Asesoramiento especializado"
+            },
+            {
+              "id": "o13",
+              "label": "Ninguna",
+              "exclusive": true
+            },
+            {
+              "id": "o14",
+              "label": "Otra",
+              "allowOtherText": true
+            },
+            {
+              "id": "o15",
+              "label": "No lo sé",
+              "exclusive": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "Evolución y perspectivas",
+      "questions": [
+        {
+          "id": "P19",
+          "text": "Durante los últimos 12 meses, ¿cómo ha cambiado la prioridad concedida a la accesibilidad digital, en relación con otras actividades de la organización?",
+          "emphasis": ["cómo ha cambiado la prioridad"],
+          "type": "single",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Ha disminuido claramente (ha dejado de ser prioritaria o se ha relegado frente a otras actividades)"
+            },
+            {
+              "id": "o02",
+              "label": "Ha disminuido ligeramente (sigue considerándose, pero con menor prioridad)"
+            },
+            {
+              "id": "o03",
+              "label": "Se ha mantenido (ocupa una posición similar respecto a otras actividades)"
+            },
+            {
+              "id": "o04",
+              "label": "Ha aumentado ligeramente (se le concede más atención, pero sin un cambio relevante de posición)"
+            },
+            {
+              "id": "o05",
+              "label": "Ha aumentado claramente (ha pasado a ocupar una posición prioritaria o estratégica)"
+            },
+            {
+              "id": "o06",
+              "label": "No lo sé"
+            }
+          ]
+        },
+        {
+          "id": "P20",
+          "text": "¿Qué evolución prevé tu organización en los recursos destinados a accesibilidad durante los próximos 12 meses?",
+          "emphasis": ["recursos destinados a accesibilidad"],
+          "type": "single",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "No destina recursos y no prevé hacerlo"
+            },
+            {
+              "id": "o02",
+              "label": "No destina recursos, pero prevé comenzar"
+            },
+            {
+              "id": "o03",
+              "label": "Prevé reducir los recursos"
+            },
+            {
+              "id": "o04",
+              "label": "Prevé mantenerlos"
+            },
+            {
+              "id": "o05",
+              "label": "Prevé aumentarlos"
+            },
+            {
+              "id": "o06",
+              "label": "No lo sé"
+            }
+          ]
+        },
+        {
+          "id": "P21",
+          "text": "¿Cuáles son las principales dificultades para incorporar o mejorar la accesibilidad digital?",
+          "emphasis": ["principales dificultades"],
+          "type": "multiple",
+          "required": null,
+          "maxSelections": 5,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Otras prioridades"
+            },
+            {
+              "id": "o02",
+              "label": "Falta de sensibilización"
+            },
+            {
+              "id": "o03",
+              "label": "Falta de conocimientos"
+            },
+            {
+              "id": "o04",
+              "label": "Falta de competencias o personal especializado"
+            },
+            {
+              "id": "o05",
+              "label": "Falta de tiempo"
+            },
+            {
+              "id": "o06",
+              "label": "Falta de presupuesto"
+            },
+            {
+              "id": "o07",
+              "label": "Falta de apoyo directivo"
+            },
+            {
+              "id": "o08",
+              "label": "Falta de procedimientos"
+            },
+            {
+              "id": "o09",
+              "label": "Dificultades técnicas"
+            },
+            {
+              "id": "o10",
+              "label": "Dificultad para interpretar requisitos normativos"
+            },
+            {
+              "id": "o11",
+              "label": "Dificultad para justificar la inversión"
+            },
+            {
+              "id": "o12",
+              "label": "Dependencia de proveedores"
+            },
+            {
+              "id": "o13",
+              "label": "Dificultad para involucrar a personas con discapacidad"
+            },
+            {
+              "id": "o14",
+              "label": "No se identifican dificultades",
+              "exclusive": true
+            },
+            {
+              "id": "o15",
+              "label": "Otra",
+              "allowOtherText": true
+            },
+            {
+              "id": "o16",
+              "label": "No lo sé",
+              "exclusive": true
+            }
+          ]
+        },
+        {
+          "id": "P22",
+          "text": "¿Qué apoyos serían más útiles para tu organización?",
+          "emphasis": ["apoyos"],
+          "type": "multiple",
+          "required": null,
+          "maxSelections": 5,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Sensibilización"
+            },
+            {
+              "id": "o02",
+              "label": "Formación general"
+            },
+            {
+              "id": "o03",
+              "label": "Formación especializada"
+            },
+            {
+              "id": "o04",
+              "label": "Diagnóstico inicial"
+            },
+            {
+              "id": "o05",
+              "label": "Asesoramiento y acompañamiento"
+            },
+            {
+              "id": "o06",
+              "label": "Guías y buenas prácticas"
+            },
+            {
+              "id": "o07",
+              "label": "Herramientas de evaluación y corrección"
+            },
+            {
+              "id": "o08",
+              "label": "Apoyo para interpretar la normativa"
+            },
+            {
+              "id": "o09",
+              "label": "Ayudas económicas"
+            },
+            {
+              "id": "o10",
+              "label": "Acceso a especialistas"
+            },
+            {
+              "id": "o11",
+              "label": "Colaboración con universidades"
+            },
+            {
+              "id": "o12",
+              "label": "Colaboración con personas con discapacidad"
+            },
+            {
+              "id": "o13",
+              "label": "Ninguno",
+              "exclusive": true
+            },
+            {
+              "id": "o14",
+              "label": "Otro",
+              "allowOtherText": true
+            },
+            {
+              "id": "o15",
+              "label": "No lo sé",
+              "exclusive": true
+            }
+          ]
+        },
+        {
+          "id": "P23",
+          "text": "¿Qué actuaciones prevé realizar tu organización en los próximos 12 meses?",
+          "emphasis": ["actuaciones prevé realizar"],
+          "type": "multiple",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Sensibilizar"
+            },
+            {
+              "id": "o02",
+              "label": "Formar"
+            },
+            {
+              "id": "o03",
+              "label": "Diagnosticar la situación organizativa"
+            },
+            {
+              "id": "o04",
+              "label": "Evaluar productos"
+            },
+            {
+              "id": "o05",
+              "label": "Corregir barreras"
+            },
+            {
+              "id": "o06",
+              "label": "Incorporar accesibilidad a nuevos proyectos"
+            },
+            {
+              "id": "o07",
+              "label": "Definir políticas o procedimientos"
+            },
+            {
+              "id": "o08",
+              "label": "Asignar recursos"
+            },
+            {
+              "id": "o09",
+              "label": "Contratar especialistas"
+            },
+            {
+              "id": "o10",
+              "label": "Mejorar prácticas o seguimiento"
+            },
+            {
+              "id": "o11",
+              "label": "Ninguna prevista",
+              "exclusive": true
+            },
+            {
+              "id": "o12",
+              "label": "Otra",
+              "allowOtherText": true
+            },
+            {
+              "id": "o13",
+              "label": "No lo sé",
+              "exclusive": true
+            }
+          ]
+        },
+        {
+          "id": "P24",
+          "text": "¿Estaría interesada tu organización en conocer con mayor profundidad su situación respecto a la accesibilidad digital?",
+          "emphasis": ["conocer con mayor profundidad"],
+          "type": "single",
+          "required": null,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Sí, mediante un diagnóstico de madurez"
+            },
+            {
+              "id": "o02",
+              "label": "Sí, mediante evaluación de productos digitales"
+            },
+            {
+              "id": "o03",
+              "label": "Sí, mediante ambos"
+            },
+            {
+              "id": "o04",
+              "label": "Quizás más adelante"
+            },
+            {
+              "id": "o05",
+              "label": "No"
+            },
+            {
+              "id": "o06",
+              "label": "No lo sé"
+            }
+          ]
+        },
+        {
+          "id": "P25",
+          "text": "¿Qué cambio consideras más necesario para mejorar la accesibilidad digital en tu organización?",
+          "emphasis": ["cambio consideras más necesario"],
+          "type": "text",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

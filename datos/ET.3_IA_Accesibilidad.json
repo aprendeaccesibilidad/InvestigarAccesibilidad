@@ -1,0 +1,1427 @@
+{
+  "schemaVersion": "1.0",
+  "language": "es",
+  "id": "ET.3",
+  "version": "1.1",
+  "title": "IA y accesibilidad",
+  "description": "Este estudio busca conocer cómo se utiliza la inteligencia artificial en el ámbito de la accesibilidad digital, qué competencias tienen las personas participantes y qué necesidades formativas identifican.",
+  "sourceDocument": "ET3_IA_Accesibilidad_Digital_V0.1.docx",
+  "status": "prevalidacion",
+  "requireConsentBeforeStart": true,
+  "durationMinutes": 15,
+  "researchQuestion": "¿Cómo se utiliza la IA en relación con la accesibilidad y qué necesidades genera?",
+  "studyObject": "Adopción y competencias específicas en IA.",
+  "durationEstimate": {
+    "minimumMinutes": 10,
+    "maximumMinutes": 15,
+    "pendingPilot": true
+  },
+  "startInstructions": [
+    "Participar es voluntario. No es necesario utilizar IA ni tener experiencia previa en accesibilidad."
+  ],
+  "sections": [
+    {
+      "id": "A",
+      "title": "Perfil",
+      "questions": [
+        {
+          "id": "P00",
+          "text": "¿Cómo has conocido este estudio?",
+          "emphasis": [
+            "conocido este estudio"
+          ],
+          "type": "single",
+          "required": false,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Congreso, seminario o jornada profesional"
+            },
+            {
+              "id": "o02",
+              "label": "LinkedIn"
+            },
+            {
+              "id": "o03",
+              "label": "Otras redes sociales"
+            },
+            {
+              "id": "o04",
+              "label": "Comunidades o asociaciones profesionales"
+            },
+            {
+              "id": "o05",
+              "label": "Recomendación de compañeros, docentes o profesionales"
+            },
+            {
+              "id": "o06",
+              "label": "Otros canales (especificar)",
+              "allowOtherText": true
+            }
+          ]
+        },
+        {
+          "id": "P01",
+          "text": "¿En qué ámbitos desarrollas tu actividad profesional o formativa?",
+          "emphasis": [
+            "actividad profesional o formativa"
+          ],
+          "type": "multiple",
+          "required": true,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Diseño UX/UI"
+            },
+            {
+              "id": "o02",
+              "label": "Desarrollo web o de aplicaciones"
+            },
+            {
+              "id": "o03",
+              "label": "Evaluación y auditoría de accesibilidad"
+            },
+            {
+              "id": "o04",
+              "label": "Creación de contenidos y comunicación"
+            },
+            {
+              "id": "o05",
+              "label": "Creación de documentos digitales"
+            },
+            {
+              "id": "o06",
+              "label": "Educación, formación o investigación"
+            },
+            {
+              "id": "o07",
+              "label": "Gestión y dirección de proyectos"
+            },
+            {
+              "id": "o08",
+              "label": "Estudiante"
+            },
+            {
+              "id": "o09",
+              "label": "Otros (especificar)",
+              "allowOtherText": true
+            }
+          ]
+        },
+        {
+          "id": "P02",
+          "text": "¿Qué relación tienes con la accesibilidad digital?",
+          "emphasis": [
+            "relación tienes con la accesibilidad digital"
+          ],
+          "type": "single",
+          "required": true,
+          "options": [
+            {
+              "id": "o01",
+              "label": "No tengo experiencia"
+            },
+            {
+              "id": "o02",
+              "label": "Tengo conocimientos, pero no la aplico"
+            },
+            {
+              "id": "o03",
+              "label": "La aplico ocasionalmente"
+            },
+            {
+              "id": "o04",
+              "label": "La aplico habitualmente"
+            },
+            {
+              "id": "o05",
+              "label": "Estoy especializado/a en accesibilidad"
+            }
+          ]
+        },
+        {
+          "id": "P03",
+          "text": "¿Con qué frecuencia utilizas herramientas de IA?",
+          "emphasis": [
+            "frecuencia"
+          ],
+          "type": "single",
+          "required": true,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Nunca"
+            },
+            {
+              "id": "o02",
+              "label": "Menos de una vez al mes"
+            },
+            {
+              "id": "o03",
+              "label": "Una o varias veces al mes"
+            },
+            {
+              "id": "o04",
+              "label": "Una o varias veces a la semana"
+            },
+            {
+              "id": "o05",
+              "label": "Diariamente o casi diariamente"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A1",
+      "title": "Experiencia y objetivos",
+      "questions": [
+        {
+          "id": "P04",
+          "text": "¿Qué herramientas o entornos de IA utilizas actualmente?",
+          "emphasis": [
+            "herramientas o entornos de IA"
+          ],
+          "type": "multiple",
+          "required": true,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Asistentes conversacionales (ChatGPT, Claude, Gemini, Copilot…)"
+            },
+            {
+              "id": "o02",
+              "label": "Asistentes de programación (GitHub Copilot, Cursor, Codex…)"
+            },
+            {
+              "id": "o03",
+              "label": "Herramientas de IA para diseño, imágenes, audio o vídeo"
+            },
+            {
+              "id": "o04",
+              "label": "Herramientas de consulta de documentos y fuentes (p. ej., NotebookLM)"
+            },
+            {
+              "id": "o05",
+              "label": "Plataformas de automatización (n8n, Make, Zapier…)"
+            },
+            {
+              "id": "o06",
+              "label": "Modelos locales o servicios mediante API"
+            },
+            {
+              "id": "o07",
+              "label": "Herramientas específicas de IA para accesibilidad"
+            },
+            {
+              "id": "o08",
+              "label": "Ninguna",
+              "exclusive": true
+            },
+            {
+              "id": "o09",
+              "label": "Otras (especificar)",
+              "allowOtherText": true
+            }
+          ]
+        },
+        {
+          "id": "P05",
+          "text": "¿Qué nivel de conocimientos tienes en estos ámbitos?",
+          "emphasis": [
+            "nivel de conocimientos"
+          ],
+          "type": "matrix",
+          "presentation": "grouped-matrix",
+          "required": true,
+          "instructions": [
+            "Marca una opción por cada elemento."
+          ],
+          "rows": [
+            {
+              "id": "R01",
+              "text": "Fundamentos de accesibilidad y WCAG"
+            },
+            {
+              "id": "R02",
+              "text": "Diseño inclusivo y tecnologías de apoyo"
+            },
+            {
+              "id": "R03",
+              "text": "Evaluación de accesibilidad"
+            },
+            {
+              "id": "R04",
+              "text": "IA generativa y sus limitaciones"
+            },
+            {
+              "id": "R05",
+              "text": "Programación e integración de herramientas"
+            }
+          ],
+          "options": [
+            {
+              "id": "o01",
+              "label": "Ninguno",
+              "score": 1
+            },
+            {
+              "id": "o02",
+              "label": "Básico",
+              "score": 2
+            },
+            {
+              "id": "o03",
+              "label": "Intermedio",
+              "score": 3
+            },
+            {
+              "id": "o04",
+              "label": "Avanzado",
+              "score": 4
+            },
+            {
+              "id": "o05",
+              "label": "Especializado",
+              "score": 5
+            },
+            {
+              "id": "NS",
+              "label": "No sé valorarlo"
+            }
+          ]
+        },
+        {
+          "id": "P06",
+          "text": "¿Qué objetivos te gustaría alcanzar mediante futuras actividades formativas?",
+          "emphasis": [
+            "objetivos"
+          ],
+          "type": "matrix",
+          "presentation": "grouped-matrix",
+          "required": true,
+          "instructions": [
+            "Marca una opción por cada elemento."
+          ],
+          "rows": [
+            {
+              "id": "O1",
+              "text": "Utilizar IA para mejorar la accesibilidad de contenidos, interfaces, código y documentos."
+            },
+            {
+              "id": "O2",
+              "text": "Construir soluciones de accesibilidad mediante IA: asistentes, skills, agentes, conexiones o aplicaciones."
+            },
+            {
+              "id": "O3",
+              "text": "Garantizar la accesibilidad y la fiabilidad de los propios sistemas de IA: inclusión, verificación y supervisión."
+            }
+          ],
+          "options": [
+            {
+              "id": "o01",
+              "label": "Ningún interés",
+              "score": 1
+            },
+            {
+              "id": "o02",
+              "label": "Poco",
+              "score": 2
+            },
+            {
+              "id": "o03",
+              "label": "Moderado",
+              "score": 3
+            },
+            {
+              "id": "o04",
+              "label": "Bastante",
+              "score": 4
+            },
+            {
+              "id": "o05",
+              "label": "Mucho",
+              "score": 5
+            }
+          ]
+        },
+        {
+          "id": "P07",
+          "text": "Si tuvieras que elegir un objetivo principal, ¿cuál sería?",
+          "emphasis": [
+            "objetivo principal"
+          ],
+          "type": "single",
+          "required": true,
+          "options": [
+            {
+              "id": "o01",
+              "label": "O1. Utilizar IA para mejorar la accesibilidad"
+            },
+            {
+              "id": "o02",
+              "label": "O2. Construir soluciones de accesibilidad mediante IA"
+            },
+            {
+              "id": "o03",
+              "label": "O3. Garantizar la accesibilidad y la fiabilidad de los sistemas de IA"
+            },
+            {
+              "id": "o04",
+              "label": "Todavía no tengo una preferencia"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "title": "Competencias de accesibilidad con IA",
+      "questions": [
+        {
+          "id": "P08",
+          "text": "¿Cuál es tu nivel actual en estas competencias?",
+          "emphasis": [
+            "nivel actual"
+          ],
+          "type": "matrix",
+          "presentation": "grouped-matrix",
+          "required": true,
+          "instructions": [
+            "Marca una opción por cada elemento."
+          ],
+          "rows": [
+            {
+              "id": "A01",
+              "text": "Crear y revisar contenidos accesibles (texto alternativo, lenguaje claro, multimedia)"
+            },
+            {
+              "id": "A02",
+              "text": "Diseñar interfaces y prototipos accesibles"
+            },
+            {
+              "id": "A03",
+              "text": "Generar y corregir código web accesible"
+            },
+            {
+              "id": "A04",
+              "text": "Crear, evaluar y reparar documentos accesibles"
+            },
+            {
+              "id": "A05",
+              "text": "Identificar barreras y evaluar criterios WCAG"
+            },
+            {
+              "id": "A06",
+              "text": "Elaborar evidencias e informes de accesibilidad"
+            },
+            {
+              "id": "A07",
+              "text": "Incorporar IA a procesos de accesibilidad desde fases tempranas"
+            },
+            {
+              "id": "A08",
+              "text": "Diseñar interacciones accesibles en chatbots y asistentes de IA"
+            },
+            {
+              "id": "A09",
+              "text": "Evaluar la accesibilidad de interfaces de IA con teclado y tecnologías de apoyo"
+            },
+            {
+              "id": "A10",
+              "text": "Comprobar la fiabilidad de resultados de IA con evidencias independientes"
+            },
+            {
+              "id": "A11",
+              "text": "Identificar sesgos y riesgos de exclusión relacionados con discapacidad"
+            },
+            {
+              "id": "A12",
+              "text": "Aplicar IA como tecnología de apoyo"
+            }
+          ],
+          "options": [
+            {
+              "id": "o01",
+              "label": "1. Sin competencia",
+              "score": 1,
+              "description": "1 = Sin competencia. No sé realizarla."
+            },
+            {
+              "id": "o02",
+              "label": "2. Básico",
+              "score": 2,
+              "description": "2 = Básico. Puedo realizarla con ayuda o siguiendo instrucciones."
+            },
+            {
+              "id": "o03",
+              "label": "3. Autónomo",
+              "score": 3,
+              "description": "3 = Autónomo. Puedo realizarla sin ayuda en situaciones habituales."
+            },
+            {
+              "id": "o04",
+              "label": "4. Avanzado",
+              "score": 4,
+              "description": "4 = Avanzado. Puedo realizarla en situaciones complejas y comprobar los resultados."
+            },
+            {
+              "id": "o05",
+              "label": "5. Especializado",
+              "score": 5,
+              "description": "5 = Especializado. Puedo adaptar, optimizar y justificar su aplicación en distintos contextos."
+            },
+            {
+              "id": "NS",
+              "label": "No sé valorar mi competencia"
+            }
+          ]
+        },
+        {
+          "id": "P09",
+          "text": "¿Qué nivel te gustaría alcanzar en estas competencias?",
+          "emphasis": [
+            "nivel te gustaría alcanzar"
+          ],
+          "type": "matrix",
+          "presentation": "grouped-matrix",
+          "required": true,
+          "instructions": [
+            "Marca una opción por cada elemento."
+          ],
+          "rows": [
+            {
+              "id": "A01",
+              "text": "Crear y revisar contenidos accesibles (texto alternativo, lenguaje claro, multimedia)"
+            },
+            {
+              "id": "A02",
+              "text": "Diseñar interfaces y prototipos accesibles"
+            },
+            {
+              "id": "A03",
+              "text": "Generar y corregir código web accesible"
+            },
+            {
+              "id": "A04",
+              "text": "Crear, evaluar y reparar documentos accesibles"
+            },
+            {
+              "id": "A05",
+              "text": "Identificar barreras y evaluar criterios WCAG"
+            },
+            {
+              "id": "A06",
+              "text": "Elaborar evidencias e informes de accesibilidad"
+            },
+            {
+              "id": "A07",
+              "text": "Incorporar IA a procesos de accesibilidad desde fases tempranas"
+            },
+            {
+              "id": "A08",
+              "text": "Diseñar interacciones accesibles en chatbots y asistentes de IA"
+            },
+            {
+              "id": "A09",
+              "text": "Evaluar la accesibilidad de interfaces de IA con teclado y tecnologías de apoyo"
+            },
+            {
+              "id": "A10",
+              "text": "Comprobar la fiabilidad de resultados de IA con evidencias independientes"
+            },
+            {
+              "id": "A11",
+              "text": "Identificar sesgos y riesgos de exclusión relacionados con discapacidad"
+            },
+            {
+              "id": "A12",
+              "text": "Aplicar IA como tecnología de apoyo"
+            }
+          ],
+          "options": [
+            {
+              "id": "o01",
+              "label": "1. Sin competencia",
+              "score": 1,
+              "description": "1 = Sin competencia. No sé realizarla."
+            },
+            {
+              "id": "o02",
+              "label": "2. Básico",
+              "score": 2,
+              "description": "2 = Básico. Puedo realizarla con ayuda o siguiendo instrucciones."
+            },
+            {
+              "id": "o03",
+              "label": "3. Autónomo",
+              "score": 3,
+              "description": "3 = Autónomo. Puedo realizarla sin ayuda en situaciones habituales."
+            },
+            {
+              "id": "o04",
+              "label": "4. Avanzado",
+              "score": 4,
+              "description": "4 = Avanzado. Puedo realizarla en situaciones complejas y comprobar los resultados."
+            },
+            {
+              "id": "o05",
+              "label": "5. Especializado",
+              "score": 5,
+              "description": "5 = Especializado. Puedo adaptar, optimizar y justificar su aplicación en distintos contextos."
+            },
+            {
+              "id": "NI",
+              "label": "No me interesa desarrollar esta competencia"
+            }
+          ]
+        },
+        {
+          "id": "P10",
+          "text": "¿Qué ámbitos de aplicación son prioritarios para ti?",
+          "emphasis": [
+            "ámbitos de aplicación"
+          ],
+          "type": "multiple",
+          "required": true,
+          "maxSelections": 3,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Contenidos accesibles"
+            },
+            {
+              "id": "o02",
+              "label": "Diseño UX/UI"
+            },
+            {
+              "id": "o03",
+              "label": "Desarrollo web accesible"
+            },
+            {
+              "id": "o04",
+              "label": "Documentos accesibles"
+            },
+            {
+              "id": "o05",
+              "label": "Evaluación WCAG e informes"
+            },
+            {
+              "id": "o06",
+              "label": "Accesibilidad de interfaces y sistemas de IA"
+            },
+            {
+              "id": "o07",
+              "label": "Fiabilidad, sesgos y supervisión de IA"
+            },
+            {
+              "id": "o08",
+              "label": "IA como tecnología de apoyo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A3",
+      "title": "Uso responsable y necesidades",
+      "questions": [
+        {
+          "id": "P11",
+          "text": "¿Cómo compruebas los resultados que genera la IA en tareas de accesibilidad?",
+          "emphasis": [
+            "compruebas los resultados"
+          ],
+          "type": "multiple",
+          "required": true,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Consulto WCAG y documentación técnica"
+            },
+            {
+              "id": "o02",
+              "label": "Uso herramientas automáticas de evaluación"
+            },
+            {
+              "id": "o03",
+              "label": "Realizo pruebas manuales o con tecnologías de apoyo"
+            },
+            {
+              "id": "o04",
+              "label": "Reviso código, evidencias o fuentes originales"
+            },
+            {
+              "id": "o05",
+              "label": "Contrasto con otros modelos o herramientas de IA"
+            },
+            {
+              "id": "o06",
+              "label": "Solicito revisión de especialistas o pruebas con usuarios"
+            },
+            {
+              "id": "o07",
+              "label": "No verifico los resultados",
+              "exclusive": true
+            },
+            {
+              "id": "o08",
+              "label": "No utilizo IA para estas tareas",
+              "exclusive": true
+            }
+          ]
+        },
+        {
+          "id": "P12",
+          "text": "¿Qué grado de confianza tienes en los resultados de IA para realizar tareas de accesibilidad?",
+          "emphasis": [
+            "grado de confianza"
+          ],
+          "type": "single",
+          "required": true,
+          "options": [
+            {
+              "id": "o01",
+              "label": "1. Ninguna",
+              "score": 1
+            },
+            {
+              "id": "o02",
+              "label": "2. Poca",
+              "score": 2
+            },
+            {
+              "id": "o03",
+              "label": "3. Moderada",
+              "score": 3
+            },
+            {
+              "id": "o04",
+              "label": "4. Bastante",
+              "score": 4
+            },
+            {
+              "id": "o05",
+              "label": "5. Mucha",
+              "score": 5
+            },
+            {
+              "id": "o06",
+              "label": "No tengo experiencia suficiente para valorarlo"
+            }
+          ]
+        },
+        {
+          "id": "P13",
+          "text": "¿Qué dificultades encuentras para incorporar IA a tu actividad?",
+          "emphasis": [
+            "dificultades"
+          ],
+          "type": "multiple",
+          "required": true,
+          "maxSelections": 5,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Falta de conocimientos de IA o accesibilidad"
+            },
+            {
+              "id": "o02",
+              "label": "Desconocimiento de herramientas y posibilidades"
+            },
+            {
+              "id": "o03",
+              "label": "Dificultad para formular instrucciones"
+            },
+            {
+              "id": "o04",
+              "label": "Dificultad para verificar resultados incorrectos o poco fiables"
+            },
+            {
+              "id": "o05",
+              "label": "Falta de conocimientos técnicos o de programación"
+            },
+            {
+              "id": "o06",
+              "label": "Dificultad para conectar herramientas y automatizar procesos"
+            },
+            {
+              "id": "o07",
+              "label": "Coste o falta de licencias"
+            },
+            {
+              "id": "o08",
+              "label": "Falta de tiempo"
+            },
+            {
+              "id": "o09",
+              "label": "Restricciones organizativas, privacidad o seguridad"
+            },
+            {
+              "id": "o10",
+              "label": "Barreras de accesibilidad en las propias herramientas de IA"
+            },
+            {
+              "id": "o11",
+              "label": "Ninguna",
+              "exclusive": true
+            },
+            {
+              "id": "o12",
+              "label": "Otras (especificar)",
+              "allowOtherText": true
+            }
+          ]
+        },
+        {
+          "id": "P14",
+          "text": "¿En qué aspectos de uso responsable necesitas formación?",
+          "emphasis": [
+            "uso responsable"
+          ],
+          "type": "multiple",
+          "required": true,
+          "maxSelections": 3,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Verificación de resultados, alucinaciones y evidencias"
+            },
+            {
+              "id": "o02",
+              "label": "Sesgos y exclusión relacionados con discapacidad"
+            },
+            {
+              "id": "o03",
+              "label": "Privacidad, protección de datos y propiedad intelectual"
+            },
+            {
+              "id": "o04",
+              "label": "Seguridad y permisos de herramientas y agentes"
+            },
+            {
+              "id": "o05",
+              "label": "Trazabilidad y reproducibilidad"
+            },
+            {
+              "id": "o06",
+              "label": "Supervisión humana y responsabilidad profesional"
+            },
+            {
+              "id": "o07",
+              "label": "Ninguno / sin necesidad específica",
+              "exclusive": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A4",
+      "title": "Preferencias formativas",
+      "questions": [
+        {
+          "id": "P15",
+          "text": "¿Qué nivel de profundidad técnica te interesa?",
+          "emphasis": [
+            "profundidad técnica"
+          ],
+          "type": "single",
+          "required": true,
+          "options": [
+            {
+              "id": "o01",
+              "label": "1. Utilizar herramientas existentes con instrucciones guiadas",
+              "score": 1,
+              "description": "1. Utilizar herramientas existentes con instrucciones guiadas"
+            },
+            {
+              "id": "o02",
+              "label": "2. Utilizar herramientas de forma autónoma y diseñar prompts",
+              "score": 2,
+              "description": "2. Utilizar herramientas de forma autónoma y diseñar prompts"
+            },
+            {
+              "id": "o03",
+              "label": "3. Configurar asistentes, skills y conexiones a herramientas",
+              "score": 3,
+              "description": "3. Configurar asistentes, skills y conexiones a herramientas"
+            },
+            {
+              "id": "o04",
+              "label": "4. Integrar herramientas, agentes y automatizaciones",
+              "score": 4,
+              "description": "4. Integrar herramientas, agentes y automatizaciones"
+            },
+            {
+              "id": "o05",
+              "label": "5. Desarrollar aplicaciones, servidores MCP o soluciones propias",
+              "score": 5,
+              "description": "5. Desarrollar aplicaciones, servidores MCP o soluciones propias"
+            },
+            {
+              "id": "o06",
+              "label": "No lo sé todavía"
+            }
+          ],
+          "instructions": [
+            "Selecciona el nivel que te interesa. Consulta la lista para conocer el significado de cada opción."
+          ]
+        },
+        {
+          "id": "P16",
+          "text": "¿Qué dedicación total preferirías para una formación en este ámbito?",
+          "emphasis": [
+            "dedicación total"
+          ],
+          "type": "single",
+          "required": true,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Actividad breve (3–5 horas)"
+            },
+            {
+              "id": "o02",
+              "label": "Curso breve (10–15 horas)"
+            },
+            {
+              "id": "o03",
+              "label": "Curso de unas 25 horas"
+            },
+            {
+              "id": "o04",
+              "label": "Curso de unas 50 horas"
+            },
+            {
+              "id": "o05",
+              "label": "Curso de unas 75 horas"
+            },
+            {
+              "id": "o06",
+              "label": "Formación de mayor duración"
+            },
+            {
+              "id": "o07",
+              "label": "Sin preferencia"
+            }
+          ]
+        },
+        {
+          "id": "P17",
+          "text": "¿Qué actividades preferirías realizar?",
+          "emphasis": [
+            "actividades preferirías realizar"
+          ],
+          "type": "multiple",
+          "required": true,
+          "maxSelections": 3,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Demostraciones de herramientas"
+            },
+            {
+              "id": "o02",
+              "label": "Ejercicios prácticos guiados"
+            },
+            {
+              "id": "o03",
+              "label": "Comparación de herramientas y modelos"
+            },
+            {
+              "id": "o04",
+              "label": "Análisis y resolución de casos reales"
+            },
+            {
+              "id": "o05",
+              "label": "Proyecto propio individual o colaborativo"
+            },
+            {
+              "id": "o06",
+              "label": "Integración de herramientas en un flujo de trabajo profesional"
+            }
+          ]
+        },
+        {
+          "id": "P18",
+          "text": "¿Con qué tipo de acceso a herramientas de IA cuentas?",
+          "emphasis": [
+            "tipo de acceso"
+          ],
+          "type": "multiple",
+          "required": true,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Versiones gratuitas"
+            },
+            {
+              "id": "o02",
+              "label": "Suscripción personal de pago"
+            },
+            {
+              "id": "o03",
+              "label": "Licencias de mi organización"
+            },
+            {
+              "id": "o04",
+              "label": "Modelos locales o servicios propios"
+            },
+            {
+              "id": "o05",
+              "label": "Ninguno / no utilizo herramientas",
+              "exclusive": true
+            }
+          ]
+        },
+        {
+          "id": "P18A",
+          "text": "¿En qué tareas de accesibilidad has utilizado IA hasta ahora?",
+          "emphasis": [
+            "tareas de accesibilidad has utilizado IA"
+          ],
+          "type": "multiple",
+          "required": true,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Creación de contenidos o documentos accesibles"
+            },
+            {
+              "id": "o02",
+              "label": "Diseño de interfaces y prototipos"
+            },
+            {
+              "id": "o03",
+              "label": "Desarrollo y corrección de código"
+            },
+            {
+              "id": "o04",
+              "label": "Evaluación WCAG y elaboración de informes"
+            },
+            {
+              "id": "o05",
+              "label": "Automatización de procesos o desarrollo de soluciones"
+            },
+            {
+              "id": "o06",
+              "label": "Evaluación de la accesibilidad o fiabilidad de sistemas de IA"
+            },
+            {
+              "id": "o07",
+              "label": "Uso como tecnología de apoyo"
+            },
+            {
+              "id": "o08",
+              "label": "Ninguna",
+              "exclusive": true
+            },
+            {
+              "id": "o09",
+              "label": "Otras (especificar)",
+              "allowOtherText": true
+            }
+          ]
+        },
+        {
+          "id": "P19",
+          "text": "¿Qué problema o tarea de accesibilidad te gustaría resolver con ayuda de IA?",
+          "emphasis": [
+            "problema o tarea de accesibilidad"
+          ],
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "P20",
+          "text": "¿Qué herramienta, contenido o solución concreta te gustaría aprender a utilizar o desarrollar?",
+          "emphasis": [
+            "herramienta, contenido o solución concreta"
+          ],
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "P25",
+          "text": "¿Qué soluciones te gustaría aprender a construir?",
+          "emphasis": [
+            "soluciones te gustaría aprender a construir"
+          ],
+          "type": "multiple",
+          "required": true,
+          "maxSelections": 3,
+          "options": [
+            {
+              "id": "o01",
+              "label": "Asistentes o bibliotecas de skills de accesibilidad"
+            },
+            {
+              "id": "o02",
+              "label": "Sistemas de consulta WCAG basados en fuentes (RAG)"
+            },
+            {
+              "id": "o03",
+              "label": "Conexiones MCP con herramientas de diseño o evaluación"
+            },
+            {
+              "id": "o04",
+              "label": "Servidores MCP propios"
+            },
+            {
+              "id": "o05",
+              "label": "Agentes o sistemas multiagente para evaluación y reparación"
+            },
+            {
+              "id": "o06",
+              "label": "Flujos automatizados de revisión y monitorización"
+            },
+            {
+              "id": "o07",
+              "label": "Aplicaciones web con funcionalidades de IA"
+            },
+            {
+              "id": "o08",
+              "label": "Ninguna / todavía no lo sé",
+              "exclusive": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "completion": {
+    "title": "Finalización del estudio",
+    "description": "Gracias por contribuir a la investigación sobre inteligencia artificial y accesibilidad digital. Tus respuestas ayudarán a conocer las competencias, las prácticas y las necesidades formativas de la comunidad."
+  },
+  "optionalConsultation": {
+    "id": "C",
+    "title": "Consulta formativa opcional de la UdL",
+    "afterStudyConfirmation": true,
+    "required": false,
+    "description": "La Universitat de Lleida está preparando una propuesta formativa independiente sobre IA y accesibilidad digital. Las respuestas de esta sección servirán para orientar su diseño. No constituyen una inscripción ni una reserva de plaza.",
+    "questions": [
+      {
+        "id": "C01",
+        "text": "¿Te interesa conocer las futuras propuestas de formación universitaria de la UdL sobre IA y accesibilidad digital?",
+        "emphasis": [
+          "futuras propuestas de formación universitaria"
+        ],
+        "type": "single",
+        "required": false,
+        "options": [
+          {
+            "id": "o01",
+            "label": "Sí"
+          },
+          {
+            "id": "o02",
+            "label": "Quizá, me gustaría conocer las opciones"
+          },
+          {
+            "id": "o03",
+            "label": "No"
+          }
+        ]
+      },
+      {
+        "id": "C02",
+        "text": "¿Qué formato formativo te interesaría más?",
+        "emphasis": [
+          "formato formativo"
+        ],
+        "type": "single",
+        "required": false,
+        "options": [
+          {
+            "id": "o01",
+            "label": "Taller introductorio"
+          },
+          {
+            "id": "o02",
+            "label": "Curso breve de especialización"
+          },
+          {
+            "id": "o03",
+            "label": "Microcredencial universitaria de 1 ECTS (25 horas de dedicación total)"
+          },
+          {
+            "id": "o04",
+            "label": "Microcredencial universitaria de 2 ECTS (50 horas de dedicación total)"
+          },
+          {
+            "id": "o05",
+            "label": "Microcredencial universitaria de 3 ECTS (75 horas de dedicación total)"
+          },
+          {
+            "id": "o06",
+            "label": "Itinerario de varias microcredenciales"
+          },
+          {
+            "id": "o07",
+            "label": "Todavía no lo sé"
+          }
+        ],
+        "visibility": {
+          "question": "C01",
+          "operator": "contains",
+          "optionIds": [
+            "o01",
+            "o02"
+          ]
+        }
+      },
+      {
+        "id": "C03",
+        "text": "¿Qué ámbito formativo te interesaría cursar en la UdL?",
+        "emphasis": [
+          "ámbito formativo"
+        ],
+        "type": "multiple",
+        "required": false,
+        "maxSelections": 3,
+        "options": [
+          {
+            "id": "o01",
+            "label": "Fundamentos de accesibilidad digital"
+          },
+          {
+            "id": "o02",
+            "label": "Diseño accesible con IA"
+          },
+          {
+            "id": "o03",
+            "label": "Desarrollo y codificación accesible con IA"
+          },
+          {
+            "id": "o04",
+            "label": "Evaluación de accesibilidad con IA"
+          },
+          {
+            "id": "o05",
+            "label": "Documentos accesibles con IA"
+          },
+          {
+            "id": "o06",
+            "label": "Configuración de asistentes, skills y MCP"
+          },
+          {
+            "id": "o07",
+            "label": "Agentes, RAG, APIs y automatización"
+          },
+          {
+            "id": "o08",
+            "label": "Accesibilidad y fiabilidad de sistemas de IA"
+          },
+          {
+            "id": "o09",
+            "label": "Todavía no lo sé"
+          }
+        ],
+        "visibility": {
+          "question": "C01",
+          "operator": "contains",
+          "optionIds": [
+            "o01",
+            "o02"
+          ]
+        }
+      },
+      {
+        "id": "C04",
+        "text": "¿Qué modalidad de formación preferirías?",
+        "emphasis": [
+          "modalidad de formación"
+        ],
+        "type": "single",
+        "required": false,
+        "options": [
+          {
+            "id": "o01",
+            "label": "Online con sesiones síncronas"
+          },
+          {
+            "id": "o02",
+            "label": "Online principalmente asíncrona"
+          },
+          {
+            "id": "o03",
+            "label": "Online combinando sesiones síncronas y trabajo autónomo"
+          },
+          {
+            "id": "o04",
+            "label": "Presencial o híbrida"
+          },
+          {
+            "id": "o05",
+            "label": "Sin preferencia"
+          }
+        ],
+        "visibility": {
+          "question": "C01",
+          "operator": "contains",
+          "optionIds": [
+            "o01",
+            "o02"
+          ]
+        }
+      },
+      {
+        "id": "C05",
+        "text": "¿Qué disponibilidad semanal tendrías?",
+        "emphasis": [
+          "disponibilidad semanal"
+        ],
+        "type": "single",
+        "required": false,
+        "options": [
+          {
+            "id": "o01",
+            "label": "Menos de 2 horas"
+          },
+          {
+            "id": "o02",
+            "label": "2–4 horas"
+          },
+          {
+            "id": "o03",
+            "label": "Más de 4 y hasta 6 horas"
+          },
+          {
+            "id": "o04",
+            "label": "Más de 6 horas"
+          },
+          {
+            "id": "o05",
+            "label": "Depende del calendario"
+          }
+        ],
+        "visibility": {
+          "question": "C01",
+          "operator": "contains",
+          "optionIds": [
+            "o01",
+            "o02"
+          ]
+        }
+      },
+      {
+        "id": "C06",
+        "text": "¿Qué factores podrían condicionar tu matrícula?",
+        "emphasis": [
+          "condicionar tu matrícula"
+        ],
+        "type": "multiple",
+        "required": false,
+        "maxSelections": 3,
+        "options": [
+          {
+            "id": "o01",
+            "label": "Precio"
+          },
+          {
+            "id": "o02",
+            "label": "Horario y calendario"
+          },
+          {
+            "id": "o03",
+            "label": "Duración y dedicación"
+          },
+          {
+            "id": "o04",
+            "label": "Requisitos previos"
+          },
+          {
+            "id": "o05",
+            "label": "Modalidad de impartición"
+          },
+          {
+            "id": "o06",
+            "label": "Acceso a herramientas y licencias de IA"
+          },
+          {
+            "id": "o07",
+            "label": "Posibilidad de financiación o bonificación"
+          },
+          {
+            "id": "o08",
+            "label": "Reconocimiento académico o profesional"
+          },
+          {
+            "id": "o09",
+            "label": "Ninguno en particular",
+            "exclusive": true
+          }
+        ],
+        "visibility": {
+          "question": "C01",
+          "operator": "contains",
+          "optionIds": [
+            "o01",
+            "o02"
+          ]
+        }
+      },
+      {
+        "id": "C07",
+        "text": "¿Qué intervalo de precio total considerarías asumible para una microcredencial de 3 ECTS?",
+        "emphasis": [
+          "intervalo de precio total"
+        ],
+        "type": "single",
+        "required": false,
+        "options": [
+          {
+            "id": "o01",
+            "label": "Menos de 100 €"
+          },
+          {
+            "id": "o02",
+            "label": "100–199 €"
+          },
+          {
+            "id": "o03",
+            "label": "200–299 €"
+          },
+          {
+            "id": "o04",
+            "label": "300 € o más"
+          },
+          {
+            "id": "o05",
+            "label": "Depende de la financiación o del contenido"
+          },
+          {
+            "id": "o06",
+            "label": "Prefiero no responder"
+          }
+        ],
+        "visibility": {
+          "question": "C01",
+          "operator": "contains",
+          "optionIds": [
+            "o01",
+            "o02"
+          ]
+        }
+      }
+    ],
+    "storage": {
+      "separateFromStudy": true,
+      "includeEmail": false,
+      "includeParticipantId": false
+    }
+  },
+  "analysisNotes": {
+    "primaryObjective": "P07",
+    "interestMatrix": "P06",
+    "currentAndDesired": [
+      [
+        "P08",
+        "P09"
+      ]
+    ],
+    "numericGap": "Nivel deseado menos nivel actual, únicamente en pares numéricos.",
+    "reportUnknownAndNotInterestedSeparately": true
+  }
+}

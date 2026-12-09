@@ -1,4 +1,4 @@
-/* Observatorio de estudios 1.5. La URL del servicio se configura en datos/config.json. */
+/* Observatorio de estudios 1.5. La vista previa consume el servicio local /api/observatorio. */
 (() => {
 'use strict';
 const definitions = {
@@ -1048,24 +1048,28 @@ async function load() {
  const request = {signal:controller.signal, cache:'no-store', credentials:'omit'};
  const timer = setTimeout(() => controller.abort(), 20000);
  try {
-  const configResponse = await fetch('datos/config.json', request);
-  if (!configResponse.ok) throw new Error('No se pudo cargar datos/config.json.');
+  const configResponse = await fetch('datos/config.json',request);
+  if (!configResponse.ok) throw new Error('No se pudo cargar la configuración del servicio.');
   const {submitUrl} = await configResponse.json();
-  if (typeof submitUrl !== 'string' || !submitUrl.trim()) {
-   throw new Error('Configura submitUrl en datos/config.json con la URL /exec de Apps Script.');
+  let resultsUrl;
+  if (submitUrl === '/api/iad') resultsUrl = '/api/observatorio';
+  else {
+   resultsUrl = new URL(submitUrl,location.href);
+   if (resultsUrl.protocol !== 'https:' || resultsUrl.hostname !== 'script.google.com' ||
+       !/^\/macros\/s\/[\w-]+\/exec$/.test(resultsUrl.pathname)) throw new Error('URL de servicio no válida.');
+   resultsUrl.searchParams.set('action','observatorio');
+   resultsUrl.searchParams.set('_',Date.now().toString());
   }
-  const url = new URL(submitUrl);
-  if (url.protocol !== 'https:' || url.hostname !== 'script.google.com' || !url.pathname.endsWith('/exec')) {
-   throw new Error('submitUrl debe ser la URL de la implementación web de Apps Script, terminada en /exec.');
-  }
-  url.searchParams.set('action', 'observatorio');
-  url.searchParams.set('_', Date.now().toString());
-  const response = await fetch(url, request);
-  if (!response.ok) throw new Error('El servidor respondió con HTTP ' + response.status);
-  const snapshot = await response.json();
-  if (snapshot.ok !== true) throw new Error('El servicio no publica resultados. Comprueba PUBLICAR_OBSERVATORIO y ejecuta publicarObservatorio.');
+  const response = await fetch(resultsUrl,request);
+  if (!response.ok) throw new Error('No se pudieron cargar los resultados.');
+  const result = await response.json();
+  if (result.ok !== true) throw new Error('No hay resultados publicados.');
+  const snapshot = {...result,
+   studies:{E1:result.studies['E3.1'],E2:result.studies['ET.2']},
+   versions:{E1:result.versions['E3.1'],E2:result.versions['ET.2']},
+  };
   if (!snapshot.studies?.[id]) throw new Error('El JSON no contiene el estudio solicitado.');
-  if (snapshot.versions?.[id] !== '1.5') throw new Error('La versión de los datos no coincide con la versión 1.5.');
+  if (!['1.5',...(id==='E1' ? ['0.2'] : [])].includes(snapshot.versions?.[id])) throw new Error('La versión de los datos no coincide con la versión 1.5.');
   const filter = $('profile-filter');
   if (filter && !filter.dataset.bound) {
    filter.addEventListener('change', () => render(snapshot, id, filter.value));

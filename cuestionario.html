@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cuestionario - Investigar Accesibilidad Digital</title><link rel="icon" type="image/svg+xml" href="assets/iad-favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cuestionario-v15.css?v=47">
+  <style>
+    .survey-fields { display: grid; gap: 1.25rem; }
+    .survey-fields fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+    .survey-fields legend { font-weight: 700; margin-bottom: .5rem; }
+    .survey-fields label { display: block; margin-block: .4rem; }
+    .survey-fields :is(input[type="text"],select,textarea) { width: min(100%, 34rem); border: 1px solid #6b5264; padding: .5rem; }
+    .survey-fields [aria-invalid="true"] { border-color: #9c1245; }
+    .survey-fields output { overflow-wrap: anywhere; }
+  </style>
+  <link rel="stylesheet" href="iad-cabecera.css">
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <div class="iad-topline"></div>
+<header class="site-header iad-header">
+  <div class="iad-header-row">
+    <a class="iad-brand" href="index.html">
+      <span>Investigar</span>
+      <span class="iad-brand-accent">Accesibilidad</span>
+      <span>Digital</span>
+    </a>
+    <nav class="iad-header-nav" aria-label="Navegación principal">
+      <a href="index.html">Inicio</a>
+      <a href="estudios.html" aria-current="page">Estudios</a>
+      <a href="observatorio.html">Observatorios</a>
+      <a href="sobre-el-proyecto.html">Sobre el proyecto</a>
+    </nav>
+  </div>
+</header>
+  <nav class="container breadcrumbs" aria-label="Migas de navegación">
+    <ol><li><a href="index.html">Inicio</a></li><li><a href="estudios.html">Estudios</a></li><li><span id="cuestionario-miga" aria-current="page">Cuestionario</span></li></ol>
+  </nav>
+  <main id="contenido" tabindex="-1">
+    <section class="hero page-hero" aria-labelledby="titulo"><div class="container hero-wide-copy"><div class="hero-copy-block">
+      <h1 id="titulo">Cuestionario de accesibilidad digital</h1>
+      <p id="cuestionario-meta" class="home-study-status"></p>
+      <p id="descripcion"></p>
+    </div></div></section>
+    <p id="modo" class="study-status-banner" role="status" aria-atomic="true"></p>
+    <p id="estado-borrador" class="study-status-banner" role="status" aria-atomic="true"></p>
+    <div class="container section">
+    <!-- a11y: needs manual verification — recorrer preguntas, matrices y errores con un lector de pantalla. -->
+    <section id="introduccion" class="card" aria-labelledby="intro-titulo" hidden>
+      <h2 id="intro-titulo" tabindex="-1">Antes de empezar el cuestionario</h2>
+      <p>La participación es voluntaria. Si recargas esta pestaña, puedes retomar el cuestionario donde lo dejaste.</p>
+      <section class="study-case-intro" aria-labelledby="como-responder">
+        <h3 id="como-responder">Cómo responder</h3>
+        <div id="instrucciones"></div>
+        <ul class="iad-intro-rules">
+          <li><strong>Elige tus respuestas</strong>Marca una opción o varias cuando la pregunta lo permita.</li>
+          <li><strong>Preguntas opcionales</strong>Puedes dejar en blanco las preguntas que indiquen «opcional».</li>
+          <li><strong>Revisa y envía</strong>Puedes volver a las secciones anteriores para revisar tus respuestas antes de enviarlas.</li>
+        </ul>
+      </section>
+      <details class="study-legal">
+        <summary>Información sobre el estudio y privacidad</summary>
+        <div id="cuestionario-privacidad" class="study-legal-content"></div>
+      </details>
+      <form id="inicio-cuestionario" novalidate>
+        <details class="study-legal" id="codigo-detalles">
+         <summary>¿Tienes un código de organización?</summary>
+         <div class="study-legal-content">
+          <div class="questionnaire-field">
+           <label for="codigo-organizacion">Código de organización (opcional)</label>
+           <input id="codigo-organizacion" type="text" autocomplete="off" spellcheck="false" maxlength="32" aria-describedby="codigo-organizacion-hint error-inicio">
+           <p id="codigo-organizacion-hint">Úsalo si te lo ha dado tu empresa u organización. Si no lo tienes, puedes continuar.</p>
+          </div>
+          <p id="error-inicio" role="alert" tabindex="-1"></p>
+         </div>
+        </details>
+        <label class="study-acceptance"><input type="checkbox" id="aceptar-cuestionario" required aria-describedby="error-consentimiento"><span id="texto-consentimiento"></span></label>
+        <p id="error-consentimiento" role="alert"></p>
+        <button class="button" type="submit">Comenzar cuestionario</button>
+      </form>
+    </section>
+    <div id="preguntas" class="wizard-wrap" hidden>
+      <nav class="card step-nav" aria-label="Pasos del cuestionario">
+        <strong class="iad-desktop-route-title">Tu recorrido</strong>
+        <div class="iad-step-select">
+          <label for="iad-step-route">Tu recorrido</label>
+          <select id="iad-step-route"></select>
+        </div>
+        <ol id="pasos-cuestionario"></ol>
+      </nav>
+      <section class="card" aria-labelledby="titulo-bloque">
+      <h2 id="titulo-bloque" tabindex="-1"></h2>
+      <p id="avance" role="status"></p>
+      <form id="formulario" novalidate>
+        <div id="campos" class="iad-question-fields"></div>
+        <p id="error-respuesta" role="alert" tabindex="-1"></p>
+        <p id="estado-envio" class="submission-progress" role="status" aria-live="polite" aria-atomic="true" hidden><span class="submission-spinner" aria-hidden="true"></span><span>Enviando tus respuestas… Espera un momento y no cierres esta página.</span></p>
+        <div class="button-row" id="acciones-cuestionario">
+          <button type="button" class="button ghost" id="anterior">← Anterior</button>
+          <button type="submit" class="button" id="siguiente">Continuar</button>
+        </div>
+      </form>
+    </section>
+    </div>
+    <section id="fin" class="card" hidden>
+      <h2 id="titulo-fin" tabindex="-1">¡Gracias por contribuir a la investigación!</h2>
+      <p id="confirmacion" role="status"></p>
+   <section id="final-responses-section" class="iad-final-responses" aria-labelledby="final-responses-title">
+    <h3 id="final-responses-title">Tus respuestas</h3>
+    <details id="final-responses-disclosure" class="review-section">
+     <summary>Consultar las respuestas enviadas</summary>
+     <p>Puedes desplegar las categorías para consultar tus respuestas.</p>
+     <button id="final-responses-toggle" class="button outline" type="button" aria-controls="final-responses-content" aria-expanded="false" hidden>Mostrar todas las respuestas</button>
+     <p id="final-responses-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+     <div id="final-responses-content" class="review review-answers"></div>
+    </details>
+   </section>
+      <section class="iad-next-studies" aria-labelledby="iad-next-title">
+    <h3 class="iad-finish-section-title" id="iad-next-title">Participa en otros estudios</h3>
+    <ul>
+     <li data-next-study="E3.1">
+      <h4>Profesionales</h4>
+      <p>Si quieres contar cómo aplicas la accesibilidad digital en tu trabajo.</p>
+      <a class="button" href="participa-estudios.html?estudio=E3.1">Empezar el estudio para profesionales</a>
+     </li>
+     <li data-next-study="E4.1">
+      <h4>Organizaciones</h4>
+      <p>Si perteneces a una organización y quieres explicar cómo incorpora la accesibilidad digital.</p>
+      <a class="button" href="cuestionario.html?estudio=E4.1">Empezar el estudio de organizaciones</a>
+     </li>
+     <li data-next-study="ET.2">
+      <h4>Casos WCAG</h4>
+      <p>Si quieres poner a prueba tus conocimientos de las pautas WCAG.</p>
+      <a class="button" href="participa-estudios.html?estudio=ET.2">Empezar los casos WCAG</a>
+     </li>
+     <li data-next-study="ET.3">
+      <h4>IA y accesibilidad</h4>
+      <p>Si quieres contar cómo usas la IA en accesibilidad digital.</p>
+      <a class="button" href="cuestionario.html?estudio=ET.3">Empezar el estudio de IA</a>
+     </li>
+    </ul>
+   </section>
+      <div id="oferta-formativa" hidden>
+        <h3>Consulta formativa voluntaria</h3>
+        <p>Se guarda por separado y puedes finalizar sin responderla.</p>
+        <button type="button" class="button outline" id="abrir-consulta">Consultar formación</button>
+      </div>
+      <section id="study-courses" aria-labelledby="study-courses-title">
+       <h3 class="iad-finish-section-title" id="study-courses-title">Mejora tus competencias aprendiendo sobre accesibilidad digital</h3>
+       <p>Te proponemos estos cursos de formación según tu perfil.</p>
+       <ul>
+        <li class="card study-course-card" data-course="specialist">
+         <p class="study-course-type">Itinerario completo · 15 ECTS</p>
+         <h4><a href="https://aprendeaccesibilidad.udl.cat/especialista-accesibilidad.html">Especialista Universitario en Accesibilidad Digital</a></h4>
+         <p>Cursa el itinerario completo de cinco módulos: fundamentos, diseño, codificación, evaluación y documentos accesibles.</p>
+        </li>
+       </ul>
+      </section>
+      <section aria-labelledby="results-title">
+       <h3 class="iad-finish-section-title" id="results-title">Consultar los resultados en el observatorio</h3>
+       <p>Descubre los datos y las tendencias de nuestra investigación en accesibilidad digital.</p>
+       <a class="button outline" href="observatorio.html">Consultar el observatorio</a>
+      </section>
+      <div class="button-row iad-finish-links"><a id="repeat-completed" class="button outline" href="estudios.html" hidden>Volver a responder el cuestionario</a><a id="home-link" class="button ghost" href="index.html">Volver a la página de inicio</a></div>
+    </section>
+    </div>
+  </main>
+  <script src="cuestionario.js" defer></script>
+<nav class="mobile-bottom-nav" aria-label="Navegación móvil principal">
+ <a href="index.html" data-mobile-item="inicio"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Inicio</span></a>
+ <a href="estudios.html" data-mobile-item="estudios" aria-current="page"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5v-1h6v1M9 11h6M9 15h4"/></svg></span><span>Estudios</span></a>
+ <a href="observatorio.html" data-mobile-item="observatorios"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 20h18M5 17v-6h4v6M10 17V5h4v12M15 17V9h4v8"/><path d="M5 11h4M10 5h4M15 9h4"/></svg></span><span>Observatorios</span></a>
+ <a href="sobre-el-proyecto.html" data-mobile-item="proyecto"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6a9 9 0 0 0-9-2v15a9 9 0 0 1 9 2 9 9 0 0 1 9-2V4a9 9 0 0 0-9 2v15"/></svg></span><span>Sobre el proyecto</span></a>
+
+ </nav>
+</body>
+</html>

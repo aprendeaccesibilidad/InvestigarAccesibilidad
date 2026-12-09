@@ -1,469 +1,709 @@
 (() => {
-  'use strict';
-  const $ = id => document.getElementById(id);
-  const form = $('research-form');
-  const wizard = $('wizard');
-  const error = $('wizard-error');
-  const status = $('research-status');
-  const submit = $('send-btn');
-  const back = $('back-btn');
-  const next = $('next-btn');
-  const titles = ['Perfil y actividad', 'Experiencia en accesibilidad', 'Formación y aprendizaje', 'Conocimientos y comprensión', 'Casos WCAG', 'Finalizar participación'];
-  const shortTitles = ['Perfil', 'Experiencia', 'Formación', 'Comprensión', 'Casos WCAG', 'Finalizar'];
-  const explainers = [
-    'Tu actividad y contexto profesional o académico.',
-    'Tu experiencia práctica evaluando accesibilidad.',
-    'La formación y las actividades que has realizado.',
-    'Valora tus conocimientos y tu experiencia con la accesibilidad digital.',
-    'Analiza seis situaciones prácticas y valora el cumplimiento de las WCAG.',
-    'Envía tus respuestas al estudio.'
-  ];
-  const fieldDefinitions = new Map();
-  const consentForm = $('start-form');
-  const startButton = $('start-challenge');
-  const startFeedback = $('start-feedback');
-  const loading = $('questionnaire-loading');
-  const agreement = $('study-accept');
-
-  function element(tag, text, attributes = {}) {
-    const node = document.createElement(tag);
-    if (text) node.textContent = text;
-    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-    return node;
+ 'use strict';
+ const $ = id=>document.getElementById(id);
+ const params = new URLSearchParams(location.search);
+ const code = params.get('estudio');
+ const repeatRequested = params.get('repetir') === '1';
+ const resetRequested = params.get('reiniciar') === '1';
+ const files = {'E4.1':'E4.1_Perfil_Organizacion.json','ET.3':'ET.3_IA_Accesibilidad.json'};
+ const personalStorage = 'iad:fase1:codigo';
+ const read = (key,fallback=null) => { try { return JSON.parse(sessionStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+ let submissionId = crypto.randomUUID();
+ let consultationId = crypto.randomUUID();
+ let submissionProof = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))
+  .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+ let instrument, endpoint, countries, edition, personalCode, organizationCode, draftKey, completedKey, lastFocusId='';
+ let sections = [], index = 0, furthest = 0, consultation = false, fixedRequest;
+ const answers = {}, formation = {};
+ let sending = false;
+ let previousCompletion=null;
+ const el = (tag,text,attrs={}) => {
+  const node=document.createElement(tag);
+  node.textContent=text || '';
+  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+  return node;
+ };
+ async function json(path) {
+  const response = await fetch(path,{cache:'no-store'});
+  if (!response.ok) throw new Error('No se pudo cargar el cuestionario.');
+  return response.json();
+ }
+ async function send(data) {
+  const response = await fetch(endpoint,{method:'POST',credentials:'omit',
+   headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(data)});
+  const result = await response.json();
+  if (!result.ok) {
+   const error = new Error(result.message || 'El servidor no pudo confirmar el envío.');
+   error.retryable = result.retryable !== false;
+   throw error;
   }
-
-  function textParagraphs(container, text) {
-    for (const paragraph of text?.split('\n').filter(Boolean) || []) container.append(element('p', paragraph));
+  return result;
+ }
+ function visible(rule,values) {
+  if (!rule) return true;
+  const found = [].concat(values[rule.question] || []).some(value=>rule.optionIds.includes(value));
+  return rule.operator==='notContains' ? !found : found;
+ }
+ function blockView(name) {
+  for (const id of ['introduccion','preguntas','fin']) $(id).hidden = id!==name;
+ }
+ function storeState(state) {
+  try {
+   sessionStorage.setItem(draftKey,JSON.stringify(state));
+  } catch {
+   $('estado-borrador').textContent='Este navegador no permite guardar el progreso. Mantén la pestaña abierta hasta enviar tus respuestas.';
   }
+ }
 
-  function choiceInputs(container, name, options, type, required, helpId) {
-    return options.map(option => {
-      const input = element('input', null, {type, name, value: option.id});
-      input.required = required && type === 'radio';
-      if (helpId) input.setAttribute('aria-describedby', helpId);
-      const label = element('label', null, {class: 'question-option'});
-      label.append(input, element('span', option.label));
-      container.append(label);
-      return input;
-    });
+ function saveDraft() {
+  const active=document.activeElement;
+  if (!$('preguntas').hidden && $('preguntas').contains(active) && active.id) lastFocusId=active.id;
+  storeState({view:'preguntas',index,furthest,consultation,answers,formation,edition,personalCode,organizationCode,
+   submissionId,submissionProof,consultationId,fixedRequest,focusId:lastFocusId});
+ }
+ document.addEventListener('focusin',event=>{
+  if (draftKey && !$('preguntas').hidden && $('preguntas').contains(event.target) && event.target.id) {
+   lastFocusId=event.target.id; saveDraft();
   }
+ });
 
-  function helpText(container, question) {
-    const text = question.help_text || (question.type === 'multi_select' ? 'Puedes seleccionar varias respuestas.' : '');
-    if (!text) return '';
-    const id = 'help-' + question.id;
-    container.append(element('p', text, {id, class: 'questionnaire-help'}));
-    return id;
+ function clearRestoreNotice() {
+  const status=$('estado-borrador');
+  if (status.dataset.restored) {
+   status.textContent='';
+   delete status.dataset.restored;
   }
+ }
 
-  function registerField(name, question, container, inputs, options, title) {
-    fieldDefinitions.set(name, {name, question, container, inputs, options, title});
+ function questionnaireSections() {
+  const review = {title:'Revisa tus respuestas',review:true};
+  if (!consultation) return [...instrument.sections,review];
+  const optional=instrument.optionalConsultation;
+  return [{title:optional.title,instructions:[optional.description],questions:optional.questions.slice(0,1)},
+   {title:'Preferencias formativas',visibility:{question:'C01',optionIds:['o01','o02']},questions:optional.questions.slice(1)},
+   review];
+ }
+
+ function restoreState() {
+  let saved;
+  try {saved=JSON.parse(sessionStorage.getItem(draftKey));} catch {}
+  if (!saved) return false;
+  if (saved.view==='fin') {
+   const navigation=performance.getEntriesByType('navigation')[0];
+   if (navigation?.type==='navigate') {
+    try {sessionStorage.removeItem(draftKey);} catch {}
+    return false;
+   }
+   finish(saved.message,saved.offer);
+   return true;
   }
+  if (saved.view!=='preguntas') return false;
+  consultation=saved.consultation===true && Boolean(instrument.optionalConsultation);
+  Object.assign(answers,saved.answers);
+  Object.assign(formation,saved.formation);
+  edition=saved.edition;
+  personalCode=saved.personalCode;
+  organizationCode=saved.organizationCode;
+  $('codigo-organizacion').value=organizationCode || '';
+  submissionId=saved.submissionId || submissionId;
+  submissionProof=saved.submissionProof || submissionProof;
+  consultationId=saved.consultationId || consultationId;
+  fixedRequest=saved.fixedRequest;
+  sections=questionnaireSections();
+  const values=consultation?formation:answers;
+  index=Number.isInteger(saved.index) ? Math.min(sections.length-1,Math.max(0,saved.index)) : 0;
+  while (index>0 && !visible(sections[index].visibility,values)) index--;
+  $('aceptar-cuestionario').checked=true;
+  const answeredSteps=sections.map((section,i)=>sectionHasAnswers(section,values)?i:0);
+  furthest=Math.min(sections.length-1,Math.max(index,saved.furthest || 0,...answeredSteps));
+  lastFocusId=saved.focusId || '';
+  const answered=sections.some(section=>sectionHasAnswers(section,values));
+  const status=$('estado-borrador');
+  if (fixedRequest) status.textContent='Se ha recuperado un envío pendiente. Pulsa «Enviar» para reintentarlo.';
+  else if (index>0) status.textContent='Has retomado el cuestionario en el paso guardado.';
+  else if (answered) status.textContent='Se han recuperado tus respuestas guardadas.';
+  else if (consultation) status.textContent='Has retomado la consulta formativa.';
+  if (status.textContent) status.dataset.restored='true';
+  render({restoreFocusId:lastFocusId});
+  return true;
+ }
 
-  function questionPrompt(tag, text, attributes) {
-    const prompt = element(tag, null, attributes);
-    prompt.append(element('strong', text, {class: 'questionnaire-prompt'}));
-    return prompt;
+ function expand(section) {
+  return section.questions.flatMap(q=>{
+   if (q.type==='matrix') return q.rows.map(row=>{
+    const item={...q,type:'single',id:q.id+'__'+row.id};
+    if (q.presentation==='grouped-matrix') {
+     return {...item,matrixGroup:q,text:row.text,emphasis:[]};
+    }
+    return {...item,text:q.text+' '+row.text,emphasis:[...(q.emphasis || []),row.text]};
+   });
+   if (q.supplementaryField) return [q,{...q.supplementaryField,id:q.supplementaryField.id,
+    text:q.supplementaryField.labels.default,countryField:q.id}];
+   return [q];
+  });
+ }
+ function questionPrompt(q,text=q.text) {
+  const prompt = el('span');
+  const phrases = q.countryField ? [text] : q.emphasis || [];
+  const matches = phrases.map(phrase=>({phrase,index:text.indexOf(phrase)}))
+   .filter(({phrase,index})=>phrase && index>=0).sort((a,b)=>a.index-b.index);
+  let offset = 0;
+  for (const {phrase,index} of matches) {
+   if (index<offset) continue;
+   prompt.append(text.slice(offset,index),el('strong',phrase));
+   offset=index+phrase.length;
   }
+  prompt.append(text.slice(offset));
+  return prompt;
+ }
 
-  function renderQuestion(question) {
-    const {id, title, type, required, options = [], rows = []} = question;
-    const label = id + '. ' + title;
-    const prompt = label + (required ? ' (obligatoria)' : '');
-    if (type === 'grid_single_select') {
-      const grid = element('div', null, {class: 'questionnaire-grid'});
-      grid.append(questionPrompt('h4', prompt));
-      const helpId = helpText(grid, question);
-      for (const row of rows) {
-        const group = element('fieldset', null, {class: 'questionnaire-field'});
-        group.append(questionPrompt('legend', row.label));
-        const controls = choiceInputs(group, row.id, options, 'radio', required, helpId);
-        registerField(row.id, question, group, controls, options, label + ' · ' + row.label);
-        grid.append(group);
-      }
-      return grid;
-    }
-
-    if (type === 'short_text' || type === 'dropdown') {
-      const field = element('div', null, {class: 'questionnaire-field'});
-      const inputId = 'question-' + id;
-      field.append(questionPrompt('label', prompt, {for: inputId}));
-      const helpId = helpText(field, question);
-      const email = question.validation?.format === 'email';
-      const tag = type === 'dropdown' ? 'select' : question.purpose || question.visible_if ? 'input' : 'textarea';
-      const input = element(tag, null, {name: id, id: inputId});
-      if (tag === 'select') {
-        input.append(element('option', 'Selecciona una opción', {value: ''}));
-        for (const option of options) input.append(element('option', option.label, {value: option.id}));
-      } else {
-        if (tag === 'input') input.type = email ? 'email' : 'text';
-        else input.rows = 3;
-        input.maxLength = email ? 254 : tag === 'input' ? 120 : 4000;
-        if (email) input.autocomplete = 'email';
-      }
-      input.required = required;
-      if (helpId) input.setAttribute('aria-describedby', helpId);
-      field.append(input);
-      registerField(id, question, field, [input], options, label);
-      return field;
-    }
-
-    if (type !== 'single_select' && type !== 'multi_select') throw new Error('Tipo de pregunta no compatible');
-    const group = element('fieldset', null, {class: 'questionnaire-field'});
-    group.append(questionPrompt('legend', prompt));
-    const helpId = helpText(group, question);
-    const controls = choiceInputs(group, id, options, type === 'multi_select' ? 'checkbox' : 'radio', required, helpId);
-    registerField(id, question, group, controls, options, label);
-    const other = options.find(option => option.allow_other_text);
-    if (other) {
-      const field = element('div', null, {class: 'questionnaire-other'});
-      const name = id + '_otro';
-      const title = 'Especifica tu respuesta (obligatoria)';
-      field.append(questionPrompt('label', title, {for: name}));
-      const input = element('input', null, {type: 'text', id: name, name, maxlength: '250'});
-      field.append(input);
-      group.append(field);
-      registerField(name, {required: true, visible_if: {question_id: id, option_id: other.id}}, field, [input], [], label + ' · Otra respuesta');
-    }
-    return group;
+ function scaleKey(options) {
+  const list=el('ul','',{class:'iad-scale-caption-key'});
+  for (const option of options.filter(item=>Number.isInteger(item.score))) {
+   const description=option.description || option.score+' = '+option.label.replace(/^\d+\s*[·.–-]\s*/,'');
+   list.append(el('li',description));
   }
+  if (options.some(option=>option.description)) list.classList.add('iad-scale-caption-key--always');
+  return list;
+ }
 
-  function renderSection(section, step, caseNumber) {
-    const panel = element('section', null, {class: 'questionnaire-section', 'data-step-panel': step});
-    panel.hidden = true;
-    panel.dataset.reviewTitle = section.title;
-    if (caseNumber) panel.dataset.case = caseNumber;
-    if (section.title) panel.append(element('h3', section.title));
-    textParagraphs(panel, section.description);
-    textParagraphs(panel, section.scenario);
-    const image = section.image;
-    if (image?.path && image.alt_text) {
-      const url = new URL(image.path, document.baseURI);
-      if (url.origin !== location.origin) throw new Error('Imagen fuera del portal');
-      const figure = element('figure');
-      figure.append(element('img', null, {src: url.href, alt: image.alt_text, loading: 'lazy'}), element('figcaption', 'Vista móvil'));
-      panel.append(figure);
-    }
-    if (section.code?.text) {
-      const details = element('details');
-      const pre = element('pre');
-      pre.append(element('code', section.code.text));
-      details.append(element('summary', 'Código HTML o JavaScript relacionado'), pre);
-      panel.append(details);
-    }
-    for (const question of section.questions) panel.append(renderQuestion(question));
-    return panel;
-  }
-
-  function updateConditions() {
-    for (const definition of fieldDefinitions.values()) {
-      const condition = definition.question.visible_if;
-      if (!condition) continue;
-      const source = fieldDefinitions.get(condition.question_id);
-      const visible = source.inputs.some(input => input.value === condition.option_id &&
-        (input.tagName === 'SELECT' || input.checked));
-      definition.container.hidden = !visible;
-      for (const input of definition.inputs) {
-        input.disabled = !visible;
-        input.required = visible && definition.question.required;
-      }
-    }
-  }
-
-  const caseStep = 4;
-  const finalStep = titles.length - 1;
-  const endpoint = form.dataset.submitUrl;
-  const submissionId = crypto.randomUUID();
-  let questionnaire;
-  let panels = [];
-  let cases = [];
-  let pages = [];
-  let consentQuestion;
-  let consentValue;
-  let page = 0;
-  let reached = 0;
-  let saved = false;
-
-  async function loadQuestionnaire() {
-    const response = await fetch(form.dataset.questionnaire);
-    if (!response.ok) throw new Error('No se pudo cargar el archivo JSON');
-    const data = await response.json();
-    if (data.schema_version !== '1.0' || !Array.isArray(data.sections)) throw new Error('Formato de cuestionario no compatible');
-    const sectionById = new Map(data.sections.map(section => [section.id, section]));
-    const first = sectionById.get('S01');
-    consentQuestion = first.questions.find(question => question.id === 'CI');
-    const acceptance = consentQuestion?.options?.find(option => option.next_action !== 'end_without_research');
-    if (consentQuestion?.type !== 'single_select' || !acceptance) {
-      throw new Error('Falta la opción de consentimiento afirmativo');
-    }
-    consentValue = acceptance.id;
-
-    const mount = $('questionnaire-panels');
-    const overview = [['S02', 0], ['S03', 1], ['S04', 2], ['S05', 3], ['S06', 3], ['S07', caseStep]];
-    for (const [id, step] of overview) mount.append(renderSection(sectionById.get(id), step));
-    const orderedCases = data.sections.filter(section => section.case_id).sort((a, b) => a.order - b.order);
-    orderedCases.forEach((section, index) => mount.append(renderSection(section, caseStep, index + 1)));
-    const contact = sectionById.get('S14');
-    if (contact) {
-      const section = renderSection(contact, finalStep);
-      section.hidden = false;
-      section.removeAttribute('data-step-panel');
-      $('questionnaire-contact').append(section);
-    }
-
-    for (const definition of fieldDefinitions.values()) {
-      definition.error = element('p', null, {
-        id: 'error-' + definition.name,
-        class: 'questionnaire-error',
-        role: 'alert'
-      });
-      definition.container.firstElementChild.after(definition.error);
-    }
-
-    panels = [...form.querySelectorAll('[data-step-panel]')];
-    cases = panels.filter(panel => panel.dataset.case);
-    pages = [{step: 0}, {step: 1}, {step: 2}, {step: 3}, {step: caseStep},
-      ...cases.map(panel => ({step: caseStep, case: panel.dataset.case})), {step: finalStep}];
-    updateConditions();
-    questionnaire = data;
-    const preview = !data.publication_ready || !endpoint;
-    loading.textContent = preview ? 'Vista previa del cuestionario ' + data.version + '. Las respuestas no se guardan.' : '';
-    if (preview) {
-      $('questionnaire-contact').prepend(element('p', 'Puedes dejar el correo en blanco. Si quieres probar el campo, usa una dirección ficticia.', {class: 'field-help'}));
-      submit.textContent = 'Finalizar vista previa';
-    }
-    startButton.disabled = false;
-  }
-
-  let invalidField;
-  let fieldError;
-  let originalDescription;
-  function showError(message, field) {
-    if (field) {
-      invalidField = field;
-      fieldError = fieldDefinitions.get(field.name)?.error || error;
-      fieldError.textContent = message;
-      originalDescription = field.getAttribute('aria-describedby');
-      field.setAttribute('aria-invalid', 'true');
-      field.setAttribute('aria-describedby', [originalDescription, fieldError.id].filter(Boolean).join(' '));
+ function createControl(q,values) {
+  const choiceGroup = ['single','multiple'].includes(q.type);
+  const multiple = q.type === 'multiple';
+  const scale = choiceGroup && !multiple && [1,2,3,4,5].every(score=>q.options.some(option=>option.score===score));
+  const wrapper = el(choiceGroup?'fieldset':'div','',{class:'questionnaire-field'});
+  if (q.matrixGroup && scale) wrapper.classList.add('iad-grouped-scale-options');
+  if (q.id==='P15') wrapper.classList.add('iad-number-only-scale');
+  const label = choiceGroup ? el('legend') : el('label','',{for:'input-'+q.id});
+  const number = el('strong','',{class:'iad-question-number'});
+  const prompt = questionPrompt(q);
+  if (!q.matrixGroup) label.append(number,' ');
+  label.append(prompt);
+  const hint = q.maxSelections ? 'Puedes elegir hasta '+q.maxSelections+' opciones.' :
+   q.required === true ? 'Obligatoria.' : 'Opcional.';
+  const hintId = 'ayuda-'+q.id;
+  const errorId = 'error-'+q.id;
+  wrapper.append(label);
+  const error = el('p','',{id:errorId,role:'alert',class:'questionnaire-error'});
+  wrapper.append(error,el('p',hint,{id:hintId,class:'questionnaire-help'}));
+  const controls = [];
+  if (choiceGroup) {
+   const scalePanel = scale ? el('div','',{class:'study-scale'}) : null;
+   if (scalePanel) {
+    wrapper.classList.add('iad-compact-scale');
+    if (!q.matrixGroup) wrapper.append(scaleKey(q.options));
+    wrapper.append(scalePanel);
+   }
+   for (const choice of q.options) {
+    const input=el('input','',{type:multiple?'checkbox':'radio',name:'respuesta-'+q.id,value:choice.id,'aria-describedby':hintId+' '+errorId});
+    if (!multiple && q.required === true) input.required=true;
+    input.id='respuesta-'+q.id+'-'+choice.id;
+    input.checked=[].concat(values[q.id] || []).includes(choice.id);
+    const option=el('label','',{class:'question-option'});
+    option.append(input);
+    if (scalePanel && Number.isInteger(choice.score)) {
+     option.classList.add('study-scale-option');
+     option.append(el('span',String(choice.score),{class:'study-scale-number'}),
+      el('span',choice.label.replace(/^\d+\s*[·.–-]\s*/,''),{class:'study-scale-caption'}));
+     scalePanel.append(option);
     } else {
-      error.textContent = message;
+     option.append(el('span',choice.label));
+     wrapper.append(option);
     }
-    (field || error).focus();
+    controls.push({input,choice});
+   }
+  } else {
+   const textField=q.type==='text';
+   const input=el(textField?'textarea':'select','',{id:'input-'+q.id,'aria-describedby':hintId+' '+errorId});
+   if (textField) input.maxLength=q.maxLength || (q.countryField ? 150 : 4000);
+   else {
+    input.append(el('option','Selecciona un país',{value:''}));
+    for (const choice of [...countries,...q.options]) input.append(el('option',choice.label,{value:choice.id}));
+   }
+   if (q.required === true) input.required=true;
+   input.value=values[q.id] || '';
+   wrapper.append(input);
+   controls.push({input});
   }
-
-  function clearError() {
-    error.textContent = '';
-    if (!invalidField) return;
-    fieldError.textContent = '';
-    invalidField.removeAttribute('aria-invalid');
-    if (originalDescription) invalidField.setAttribute('aria-describedby', originalDescription);
-    else invalidField.removeAttribute('aria-describedby');
-    invalidField = null;
+  const details=new Map();
+  for (const choice of q.options || []) {
+   if (!choice.allowOtherText) continue;
+   const name=q.id+'__'+choice.id;
+   const field=el('div');
+   const input=el('input','',{id:'otro-'+name,type:'text',maxlength:'250','aria-describedby':errorId});
+   input.value=values[name] || '';
+   field.append(el('label','Especifica: '+choice.label,{for:input.id}),input);
+   wrapper.append(field);
+   details.set(choice.id,{input,field,name});
+   input.addEventListener('input',()=>{values[name]=input.value;clearRestoreNotice();saveDraft();});
   }
-
-  const belongsTo = (panel, current) =>
-    Number(panel.dataset.stepPanel) === current.step &&
-    (current.case ? panel.dataset.case === current.case : !panel.dataset.case);
-
-  function renderReview() {
-    const data = new FormData(form);
-    const groups = new Map();
-    for (const [name, definition] of fieldDefinitions) {
-      if (definition.question.purpose) continue;
-      const values = data.getAll(name).filter(value => value.trim())
-        .map(value => definition.options.find(option => option.id === value)?.label || value);
-      if (!values.length) continue;
-      const panel = panels.find(item => item.contains(definition.container));
-      const heading = panel?.dataset.reviewTitle || 'Respuestas';
-      if (!groups.has(heading)) groups.set(heading, []);
-      groups.get(heading).push({title: definition.title, values});
-    }
-
-    const sections = [...groups].map(([heading, entries], index) => {
-      const details = element('details', null, {class: 'review-section'});
-      details.open = index === 0;
-      const summary = element('summary');
-      const count = entries.length;
-      summary.append(element('span', heading), element('span', count + (count === 1 ? ' respuesta' : ' respuestas'), {class: 'review-count'}));
-      const list = element('dl');
-      for (const {title, values} of entries) {
-        const row = element('div', null, {class: 'review-answer'});
-        const answer = element('dd');
-        if (values.length === 1) {
-          answer.textContent = values[0];
-        } else {
-          const options = element('ul');
-          options.append(...values.map(value => element('li', value)));
-          answer.append(options);
-        }
-        row.append(element('dt', title), answer);
-        list.append(row);
-      }
-      details.append(summary, list);
-      return details;
-    });
-    $('research-review').replaceChildren(...sections);
+  function update() {
+   const selected=multiple ? controls.filter(item=>item.input.checked).map(item=>item.input.value) :
+    choiceGroup ? controls.find(item=>item.input.checked)?.input.value || '' : controls[0].input.value;
+   error.textContent='';
+   for (const {input} of controls) input.removeAttribute('aria-invalid');
+   if (selected.length) values[q.id]=selected;
+   else delete values[q.id];
+   for (const [choice,{field,name}] of details) {
+    field.hidden=!([].concat(values[q.id] || []).includes(choice));
+    if (field.hidden) delete values[name];
+   }
   }
-
-  function showPage(index) {
-    page = index;
-    reached = Math.max(reached, page);
-    const current = pages[page];
-    const {step} = current;
-    const finishing = step === finalStep;
-    clearError();
-    $('step-kicker').textContent = 'Cuestionario · Paso ' + (step + 1) + ' de ' + titles.length;
-    $('step-heading').textContent = titles[step];
-    $('step-explainer').textContent = explainers[step];
-    $('progress-bar').style.width = ((step + 1) / titles.length * 100) + '%';
-    $('step-progress').textContent = current.case
-      ? 'Caso ' + current.case + ' de ' + cases.length
-      : 'Paso ' + (step + 1) + ' de ' + titles.length;
-
-    $('step-list').innerHTML = titles.map((title, index) => {
-      const entry = pages.findIndex(item => item.step === index);
-      const active = index === step;
-      return `<li class="${active ? 'current' : index < step ? 'done' : ''}"><button type="button" class="step-link" data-page="${entry}" aria-label="Paso ${index + 1}: ${title}" ${active ? 'aria-current="step"' : ''} ${entry > reached ? 'disabled' : ''}><span class="count" aria-hidden="true">${index + 1}</span><span class="step-name step-name-long">${title}</span><span class="step-name step-name-short" aria-hidden="true">${shortTitles[index]}</span></button></li>`;
-    }).join('');
-    for (const panel of panels) panel.hidden = !belongsTo(panel, current);
-    back.hidden = page === 0;
-    next.hidden = finishing;
-    submit.hidden = !finishing;
-    if (finishing) renderReview();
-    $('step-heading').focus();
-  }
-
-  function pageError(index, answers) {
-    const pagePanels = panels.filter(panel => belongsTo(panel, pages[index]));
-    for (const definition of fieldDefinitions.values()) {
-      const {name, question, inputs, container} = definition;
-      const field = inputs[0];
-      if (field.disabled || !pagePanels.some(panel => panel.contains(container))) continue;
-      const values = answers.getAll(name).filter(value => value.trim());
-      if (question.required && !values.length) {
-        const message = field.type === 'checkbox' || field.type === 'radio' || field.tagName === 'SELECT'
-          ? 'Selecciona una respuesta para continuar.'
-          : 'Escribe tu respuesta para continuar.';
-        return {field, message};
-      }
-      if (question.exclusive_option_ids?.some(id => values.includes(id)) && values.length > 1) {
-        return {field, message: 'En ' + name + ', la opción de ausencia o de no responder debe marcarse sola.'};
-      }
-      if (field.type === 'email' && !field.validity.valid) {
-        return {field, message: 'Indica un correo electrónico válido o deja el campo vacío.'};
-      }
-    }
-    return null;
-  }
-
-  form.addEventListener('change', () => {
-    updateConditions();
-    clearError();
+  for (const {input,choice} of controls) input.addEventListener('input',()=>{
+   if (multiple && input.checked) {
+    for (const other of controls) if (other.input!==input && (choice.exclusive || other.choice.exclusive)) other.input.checked=false;
+   }
+   update();
+   updateVisibility();
+   renderSteps();
+   clearRestoreNotice();
+   saveDraft();
   });
-  agreement.addEventListener('change', () => {
-    startFeedback.textContent = '';
-    agreement.removeAttribute('aria-invalid');
-  });
-  consentForm.addEventListener('submit', event => {
-    event.preventDefault();
-    if (!questionnaire) return;
-    if (!agreement.checked) {
-      startFeedback.textContent = 'Marca la casilla de participación voluntaria para continuar.';
-      agreement.setAttribute('aria-invalid', 'true');
-      agreement.focus();
-      return;
-    }
-    $('intro').hidden = true;
-    wizard.hidden = false;
-    showPage(0);
-  });
-  loadQuestionnaire().catch(() => {
-    loading.textContent = '';
-    startFeedback.textContent = 'No se pudo cargar el cuestionario. Recarga la página para volver a intentarlo.';
-  });
+  update();
+  return {q,wrapper,controls,error,details,number,prompt};
+ }
+ function questionVisible(q,values) {
+  return visible(q.visibility,values) &&
+   (!q.countryField || (values[q.countryField] && values[q.countryField]!=='unknown'));
+ }
 
-  function goForward() {
-    clearError();
-    const invalid = pageError(page, new FormData(form));
-    if (invalid) showError(invalid.message, invalid.field);
-    else showPage(page + 1);
+ function sectionHasAnswers(section,values) {
+  return !section.review && visible(section.visibility,values) &&
+   expand(section).some(q=>questionVisible(q,values) && [].concat(values[q.id] ?? []).some(value=>String(value).trim()));
+ }
+
+ function questionNumbers(values) {
+  const numbers=new Map();
+  for (const section of sections) {
+   if (section.review || !visible(section.visibility,values)) continue;
+   for (const q of expand(section)) {
+    const key=q.matrixGroup?.id || q.id;
+    if (questionVisible(q,values) && !numbers.has(key)) numbers.set(key,numbers.size+1);
+   }
   }
-  next.addEventListener('click', goForward);
-  back.addEventListener('click', () => showPage(page - 1));
-  $('step-list').addEventListener('click', event => {
-    const button = event.target.closest('[data-page]');
-    if (button && !submit.disabled) showPage(Number(button.dataset.page));
-  });
+  return numbers;
+ }
 
-  function complete(title, message) {
-    saved = true;
-    wizard.classList.add('wizard-finished');
-    $('step-heading').textContent = title;
-    $('review-title').textContent = 'Resumen de tus respuestas';
-    $('review-instructions').hidden = true;
-    $('questionnaire-contact').hidden = true;
-    $('action-row').hidden = true;
-    $('step-navigation').hidden = true;
-    status.textContent = message;
-    status.focus();
+ const questionOrdinal = position => position===undefined ? '' : String(position).padStart(2,'0')+'.';
+
+ function renderReview(values) {
+  const title=el('p','Revisa tus respuestas antes de finalizar el cuestionario.');
+  const toggle=el('button','Mostrar todas las respuestas',{
+   type:'button',class:'button outline','aria-controls':'respuestas-revision','aria-expanded':'false',
+  });
+  const status=el('p','',{class:'sr-only',role:'status'});
+  const results=el('div','',{id:'respuestas-revision',class:'review review-answers'});
+  const groups=[];
+  const numbers=questionNumbers(values);
+  for (const section of sections) {
+   if (section.review || !visible(section.visibility,values)) continue;
+   const questions=expand(section).filter(q=>questionVisible(q,values));
+   if (!questions.length) continue;
+   const group=el('details','',{class:'review-section'});
+   const list=el('dl');
+   const matrixLists=new Map();
+   for (const q of questions) {
+    const choices=q.type==='country' ? [...countries,...q.options] : q.options || [];
+    const answer=[].concat(values[q.id] || []).map(value=>{
+     const option=choices.find(choice=>choice.id===value);
+     const note=option && values[q.id+'__'+option.id];
+     return (option?.label || value)+(note ? ' — '+note : '');
+    }).join(', ');
+    const label=q.countryField ? q.labels[values[q.countryField]] || q.labels.default : q.text;
+    const term=el('dt');
+    const matrix=q.matrixGroup;
+    const value=el('dd',answer || 'Sin respuesta');
+    if (matrix) {
+     if (!matrixLists.has(matrix.id)) {
+      const matrixTitle=el('dt');
+      matrixTitle.append(el('strong',questionOrdinal(numbers.get(matrix.id)),{class:'iad-question-number'}),' ',questionPrompt(matrix));
+      const items=el('dl');
+      const body=el('dd');
+      body.append(items);
+      list.append(matrixTitle,body);
+      matrixLists.set(matrix.id,items);
+     }
+     term.append(questionPrompt(q,label));
+     matrixLists.get(matrix.id).append(term,value);
+    } else {
+     term.append(el('strong',questionOrdinal(numbers.get(q.id)),{class:'iad-question-number'}),' ',questionPrompt(q,label));
+     list.append(term,value);
+    }
+   }
+   group.append(el('summary',section.title),list);
+   groups.push(group);
+   results.append(group);
   }
-
-  // a11y: needs manual verification — los cambios de pantalla, el enfoque y los mensajes de envío con lector de pantalla.
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (submit.disabled || saved) return;
-    if (pages[page].step !== finalStep) {
-      goForward();
-      return;
-    }
-    clearError();
-    const answers = new FormData(form);
-    for (let index = 0; index < pages.length; index++) {
-      const invalid = pageError(index, answers);
-      if (!invalid) continue;
-      showPage(index);
-      showError(invalid.message, invalid.field);
-      return;
-    }
-    if (!questionnaire.publication_ready || !endpoint) {
-      complete('Vista previa completada', 'No se han guardado respuestas.');
-      return;
-    }
-    const values = {[consentQuestion.id]: consentValue};
-    for (const [name, definition] of fieldDefinitions) {
-      const entries = answers.getAll(name).map(value => value.trim()).filter(Boolean);
-      if (!entries.length) continue;
-      values[name] = definition.question.type === 'multi_select' ? entries : entries[0];
-    }
-    submit.disabled = true;
-    back.disabled = true;
-    status.textContent = 'Enviando tus respuestas…';
-    try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {'Content-Type': 'text/plain;charset=UTF-8'},
-        body: JSON.stringify({
-          submissionId,
-          questionnaireId: questionnaire.questionnaire_id,
-          version: questionnaire.version,
-          answers: values
-        })
-      });
-      if (!response.headers.get('content-type')?.includes('application/json')) {
-        throw new Error('Apps Script no devolvió una confirmación. Comprueba el acceso a la aplicación web.');
-      }
-      const result = await response.json();
-      if (!response.ok || !result.ok) throw new Error(result.message || 'No se pudo confirmar el envío.');
-      complete('Participación registrada', questionnaire.completion_message || 'Gracias por participar. Tus respuestas se han registrado.');
-    } catch (problem) {
-      status.textContent = '';
-      showError(problem instanceof TypeError
-        ? 'No se pudo conectar con Apps Script. Tus respuestas siguen en esta página. Puedes reintentar el envío.'
-        : problem.message || 'No se pudo confirmar el envío. Vuelve a intentarlo.');
-    } finally {
-      submit.disabled = saved;
-      back.disabled = saved;
-    }
+  function updateToggle() {
+   const expanded=groups.length>0 && groups.every(group=>group.open);
+   toggle.setAttribute('aria-expanded',String(expanded));
+   toggle.textContent=expanded ? 'Ocultar todas las respuestas' : 'Mostrar todas las respuestas';
+  }
+  results.addEventListener('toggle',updateToggle,true);
+  toggle.addEventListener('click',()=>{
+   const expandAll=groups.some(group=>!group.open);
+   for (const group of groups) group.open=expandAll;
+   updateToggle();
+   status.textContent=expandAll ? 'Se han desplegado todas las categorías.' : 'Se han plegado todas las categorías.';
   });
+  const organization=$('codigo-detalles');
+  if (code==='E4.1') {
+   organization.classList.add('iad-organization-review');
+   if (!organization.closest('#campos')) organization.open=true;
+   $('codigo-organizacion-hint').textContent='Si tu empresa u organización te ha dado un código, introdúcelo para vincular tus respuestas con ella. Si no tienes código, puedes enviar las respuestas igualmente.';
+   $('campos').replaceChildren(organization,title,toggle,status,results);
+  } else {
+   $('campos').replaceChildren(title,toggle,status,results,...(consultation ? [] : [organization]));
+  }
+ }
+
+ let fields=[];
+ const matrixFields=new Map();
+ function updateVisibility() {
+  const values=consultation?formation:answers;
+  const numbers=questionNumbers(values);
+  for (const [id,{group,number}] of matrixFields) {
+   const position=numbers.get(id);
+   group.hidden=position===undefined;
+   number.textContent=questionOrdinal(position);
+  }
+  for (const {q,wrapper,number,prompt} of fields) {
+   const position=numbers.get(q.matrixGroup?.id || q.id);
+   wrapper.hidden=position===undefined || !questionVisible(q,values);
+   const ordinal=questionOrdinal(position);
+   if (number.textContent!==ordinal) number.textContent=ordinal;
+   if (q.countryField) {
+    const label=q.labels[values[q.countryField]] || q.labels.default;
+    if (prompt.textContent!==label) prompt.replaceChildren(el('strong',label));
+   }
+   for (const control of wrapper.querySelectorAll('input,select,textarea')) {
+    control.disabled=Boolean(wrapper.hidden || control.closest('[hidden]'));
+   }
+  }
+ }
+ function renderSteps() {
+  const values=consultation?formation:answers;
+  const visibleSteps=sections.map((entry,i)=>({entry,i})).filter(({entry})=>visible(entry.visibility,values));
+  const position=visibleSteps.findIndex(({i})=>i===index)+1;
+  $('avance').textContent='Paso '+position+' de '+visibleSteps.length;
+  const steps=visibleSteps.map(({entry,i},number)=>{
+   const answered=sectionHasAnswers(entry,values);
+   return {i,answered,label:(number+1)+'. '+entry.title};
+  });
+  stepRoute.replaceChildren(...steps.map(({i,answered,label})=>{
+   const option=el('option',label,{value:String(i)});
+   option.classList.toggle('has-answers',answered);
+   option.disabled=i>furthest || Boolean(fixedRequest && i!==index);
+   return option;
+  }));
+  stepRoute.value=String(index);
+  $('pasos-cuestionario').replaceChildren(...steps.map(({i,answered,label})=>{
+   const current=i===index;
+   const step=el('li','',{class:current?'current':i<index?'done':''});
+   step.classList.toggle('has-answers',answered);
+   const button=el('button',label,{type:'button',class:'step-link'});
+   if (answered) button.append(el('span',' (contiene respuestas)',{class:'sr-only'}));
+   if (current) button.setAttribute('aria-current','step');
+   button.disabled=i>furthest || Boolean(fixedRequest && !current);
+   button.addEventListener('click',()=>navigateToStep(i));
+   step.append(button);
+   return step;
+  }));
+  $('anterior').hidden=index===0 && !consultation;
+  $('siguiente').textContent=nextSection(1)<0 ? (consultation?'Enviar consulta voluntaria':'Enviar respuestas') : 'Continuar';
+ }
+ const stepRoute = $('iad-step-route');
+ stepRoute.addEventListener('change',()=>navigateToStep(Number(stepRoute.value)));
+
+ function navigateToStep(next) {
+  if (sending || fixedRequest || next===index || (next>index && !validate())) {
+   stepRoute.value=String(index);
+   return;
+  }
+  index=next;
+  clearRestoreNotice();
+  render();
+ }
+
+ function render({focusQuestion=false,restoreFocusId=''}={}) {
+  furthest=Math.max(furthest,index);
+  const section=sections[index];
+  const content=$('campos');
+  const navigation=$('acciones-cuestionario');
+  navigation.classList.toggle('wizard-action',Boolean(section.review));
+  navigation.classList.toggle('is-review',Boolean(section.review));
+  const actions=[$('error-respuesta'),$('estado-envio'),navigation];
+  if (section.review) content.before(...actions);
+  else $('formulario').append(...actions);
+  $('titulo-bloque').textContent=section.title;
+  renderSteps();
+  const values=consultation?formation:answers;
+  fields=[];
+  matrixFields.clear();
+  if (section.review) renderReview(values);
+  else {
+   const organizationDetails=$('codigo-detalles');
+   if (organizationDetails.closest('#campos')) {
+    if (organizationDetails.classList.contains('iad-organization-review')) {
+     organizationDetails.classList.remove('iad-organization-review');
+     $('codigo-organizacion-hint').textContent='Úsalo si te lo ha dado tu empresa u organización. Si no lo tienes, puedes continuar.';
+    }
+    $('inicio-cuestionario').prepend(organizationDetails);
+   }
+   fields=expand(section).map(q=>createControl(q,values));
+   const blocks=(section.instructions || []).map(text=>el('p',text));
+   for (const {q,wrapper} of fields) {
+    const matrix=q.matrixGroup;
+    if (!matrix) {blocks.push(wrapper);continue;}
+    if (!matrixFields.has(matrix.id)) {
+     const group=el('fieldset','',{class:'iad-question-group'});
+     const legend=el('legend');
+     const number=el('strong','',{class:'iad-question-number'});
+     legend.append(number,' ',questionPrompt(matrix));
+     group.append(legend,...(matrix.instructions || []).map(text=>el('p',text)));
+     if (matrix.options.some(option=>Number.isInteger(option.score))) group.append(scaleKey(matrix.options));
+     matrixFields.set(matrix.id,{group,number});
+     blocks.push(group);
+    }
+    matrixFields.get(matrix.id).group.append(wrapper);
+   }
+   $('campos').replaceChildren(...blocks);
+  }
+  $('error-respuesta').textContent='';
+  blockView('preguntas');
+  updateVisibility();
+  const firstQuestion = fields.find(({wrapper,controls})=>!wrapper.hidden && controls.some(({input})=>!input.disabled));
+  const options = firstQuestion?.controls.filter(({input})=>!input.disabled) || [];
+  const target = options.find(({input})=>input.checked)?.input || options[0]?.input || $('titulo-bloque');
+  if (focusQuestion) {
+   target.focus({preventScroll:true});
+   (firstQuestion?.wrapper || target).scrollIntoView({block:'start',behavior:'instant'});
+  } else if (restoreFocusId) {
+   document.getElementById(restoreFocusId)?.focus({preventScroll:true});
+  }
+  saveDraft();
+ }
+ function questionError(q,values) {
+  const selected=[].concat(values[q.id] || []);
+  if (!selected.length && q.required===true) return 'Responde a esta pregunta.';
+  if (q.maxSelections && selected.length>q.maxSelections) return 'Selecciona como máximo '+q.maxSelections+' opciones.';
+  if (q.options?.some(option=>option.allowOtherText && selected.includes(option.id) &&
+      !String(values[q.id+'__'+option.id] || '').trim())) return 'Especifica la opción seleccionada.';
+  return '';
+ }
+
+ function validate() {
+  const values=consultation?formation:answers;
+  for (const {q,wrapper,controls,error,details} of fields) {
+   if (wrapper.hidden) continue;
+   const message=questionError(q,values);
+   if (message) {
+    error.textContent=message;
+    const detail=[...details.values()].find(d=>!d.field.hidden && !d.input.value.trim());
+    const input=detail?.input || controls[0].input;
+    input.setAttribute('aria-invalid','true');
+    input.focus();
+    return false;
+   }
+  }
+  return true;
+ }
+
+ function populateFinalResponses() {
+  const target=$('final-responses-content');
+  const source=$('respuestas-revision');
+  const hasSavedAnswers=Object.keys(consultation?formation:answers).length>0;
+  const groups=source && hasSavedAnswers ? [...source.children].filter(node=>node.matches('details')).map(node=>{
+   const clone=node.cloneNode(true); clone.open=false; return clone;
+  }) : [];
+  if (code==='E4.1' && organizationCode) {
+   const group=el('details','',{class:'review-section'});
+   const list=el('dl'); list.append(el('dt','Código de organización'),el('dd',organizationCode));
+   group.append(el('summary','Vinculación con la organización'),list); groups.push(group);
+  }
+  target.replaceChildren(...groups);
+  const disclosure=$('final-responses-disclosure');
+  disclosure.open=false;
+  $('final-responses-section').hidden=groups.length===0;
+  const toggle=$('final-responses-toggle');
+  toggle.hidden=groups.length===0;
+  toggle.setAttribute('aria-expanded','false');
+  toggle.textContent='Mostrar todas las respuestas';
+  toggle.onclick=()=>{
+   const categories=[...target.querySelectorAll(':scope > details')];
+   const expand=categories.some(category=>!category.open);
+   for (const category of categories) category.open=expand;
+   const expanded=categories.length>0 && categories.every(category=>category.open);
+   toggle.setAttribute('aria-expanded',String(expanded));
+   toggle.textContent=expanded?'Ocultar todas las respuestas':'Mostrar todas las respuestas';
+   $('final-responses-status').textContent=expanded?'Se muestran las respuestas enviadas.':'Se han ocultado las respuestas enviadas.';
+  };
+ }
+
+ function finish(message,offer=false,recorded=false) {
+  $('estado-borrador').textContent='';
+  if (recorded && completedKey) {
+   try {sessionStorage.setItem(completedKey,JSON.stringify({message,offer,answers:structuredClone(consultation?formation:answers),organizationCode}));} catch {}
+  }
+  populateFinalResponses();
+  const repeat=$('repeat-completed');
+  repeat.hidden=!endpoint || !read(completedKey,null);
+  repeat.href='cuestionario.html?estudio='+encodeURIComponent(code)+'&repetir=1';
+  storeState({view:'fin',message,offer});
+  blockView('fin');
+  $('confirmacion').textContent=message;
+  $('oferta-formativa').hidden=!offer;
+  for (const link of $('fin').querySelectorAll('[data-next-study]')) link.hidden=link.dataset.nextStudy===code;
+  $('titulo-fin').focus();
+ }
+ function nextSection(direction) {
+  const values=consultation?formation:answers;
+  for (let next=index+direction;next>=0 && next<sections.length;next+=direction) {
+   if (visible(sections[next].visibility,values)) return next;
+  }
+  return -1;
+ }
+ $('inicio-cuestionario').addEventListener('submit',event=>{
+  event.preventDefault();
+  if (sending) return;
+  const consent=$('aceptar-cuestionario');
+  $('error-consentimiento').textContent='';
+  consent.removeAttribute('aria-invalid');
+  if (!consent.checked) {
+   $('error-consentimiento').textContent='Marca la casilla de participación voluntaria para comenzar.';
+   consent.setAttribute('aria-invalid','true');
+   consent.focus();
+   return;
+  }
+  personalCode='';
+  try {personalCode=JSON.parse(sessionStorage.getItem(personalStorage)) || '';} catch {}
+  organizationCode=$('codigo-organizacion').value.trim();
+  sections=questionnaireSections();
+  index=0;
+  furthest=0;
+  render();
+ });
+ $('codigo-organizacion').addEventListener('input',()=>{
+  organizationCode=$('codigo-organizacion').value.trim();
+  if (!$('preguntas').hidden && !fixedRequest) saveDraft();
+ });
+ $('anterior').addEventListener('click',()=>{
+  if (sending || fixedRequest) return;
+  clearRestoreNotice();
+  const previous=nextSection(-1);
+  if (previous>=0) {index=previous;render();}
+  else if (consultation) finish('Tus respuestas al estudio ya están registradas.');
+  else {blockView('introduccion'); $('intro-titulo').focus();}
+ });
+ $('formulario').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if (sending || (!fixedRequest && !validate())) return;
+  clearRestoreNotice();
+  const following=nextSection(1);
+  if (!fixedRequest && following>=0) {index=following;render({focusQuestion:true});return;}
+  if (!fixedRequest) {
+   const values=consultation?formation:answers;
+   const invalid=sections.findIndex(section=>!section.review && visible(section.visibility,values) &&
+    expand(section).some(q=>questionVisible(q,values) && questionError(q,values)));
+   if (invalid>=0) {index=invalid;render();validate();return;}
+  }
+  if (consultation && !['o01','o02'].includes(formation.C01)) {
+   finish('Tus respuestas al estudio ya están registradas.');
+   return;
+  }
+  sending=true;
+  $('siguiente').disabled=true;
+  $('error-respuesta').textContent='';
+  $('formulario').setAttribute('aria-busy','true');
+  $('estado-envio').hidden=false;
+  try {
+   if (!fixedRequest && !consultation) {
+    organizationCode=$('codigo-organizacion').value.trim();
+    $('codigo-organizacion').removeAttribute('aria-invalid');
+    $('error-inicio').textContent='';
+    edition=(await send({kind:'edition',studyId:code,version:instrument.version})).edition;
+   }
+   fixedRequest ||= consultation ?
+    {kind:'consulta-formativa',consultationId,studyId:code,version:instrument.version,consent:true,answers:structuredClone(formation)} :
+    {kind:'study',studyId:code,version:instrument.version,edition,submissionId,submissionProof,consent:true,
+     personalCode,organizationCode,answers:structuredClone(answers)};
+   saveDraft();
+   const result=await send(fixedRequest);
+   fixedRequest=null;
+   if (!consultation && result.personalCode) {
+    try { sessionStorage.setItem(personalStorage,JSON.stringify(result.personalCode)); } catch {}
+   }
+   finish(consultation?'Consulta formativa guardada.':'Tus respuestas se han guardado correctamente.',!consultation && !!instrument.optionalConsultation,!consultation);
+  } catch(error) {
+   if (error.retryable===false) fixedRequest=null;
+   if (error.message.startsWith('El código personal no es válido') && error.retryable===false) {
+    personalCode='';
+    try {sessionStorage.removeItem(personalStorage);} catch {}
+    $('error-respuesta').textContent='La vinculación de esta pestaña ya no está disponible. Vuelve a pulsar «Enviar respuestas».';
+   } else if (error.message.startsWith('El código de organización no es válido')) {
+    $('codigo-detalles').open=true;
+    $('codigo-organizacion').setAttribute('aria-invalid','true');
+    $('error-inicio').textContent=error.message;
+    $('codigo-organizacion').focus();
+    saveDraft();
+    return;
+   } else $('error-respuesta').textContent=error.message;
+   saveDraft();
+   $('error-respuesta').focus();
+  } finally {
+   sending=false;
+   $('siguiente').disabled=false;
+   $('estado-envio').hidden=true;
+   $('formulario').removeAttribute('aria-busy');
+  }
+ });
+ $('abrir-consulta').addEventListener('click',()=>{
+  consultation=true;
+  sections=questionnaireSections();
+  index=0;
+  furthest=0;
+  render();
+ });
+ async function start() {
+  if (!Object.prototype.hasOwnProperty.call(files,code)) throw new Error('El cuestionario solicitado no está disponible.');
+  const [study,config,countryList,privacy]=await Promise.all([
+   json('datos/'+files[code]),json('datos/config.json'),json('datos/paises.json'),json('datos/privacidad.json'),
+  ]);
+  instrument=study;
+  const candidate=config.submitUrl;
+  if(candidate==='/api/iad') endpoint=candidate;
+  else {try {const url=new URL(candidate,location.href);endpoint=url.protocol==='https:'&&url.hostname==='script.google.com'&&/^\/macros\/s\/[\w-]+\/exec$/.test(url.pathname)?url.href:'';} catch {endpoint='';}}
+  countries=countryList;
+  if (!endpoint) { $('cuestionario-meta').textContent='Guardado no disponible'; $('modo').textContent='La participación está deshabilitada hasta que se configure el servicio de guardado.'; $('inicio-cuestionario').querySelector('button[type=submit]').disabled=true; return; }
+  draftKey='iad:fase1:borrador:'+code+':'+study.version+':'+(endpoint?'guardado':'vista-previa');
+  completedKey='iad:fase1:completado:'+code+':'+study.version;
+  if (repeatRequested || resetRequested) {
+   try {sessionStorage.removeItem(completedKey);sessionStorage.removeItem(draftKey);} catch {}
+   params.delete('repetir'); params.delete('reiniciar');
+   history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:''));
+  } else {
+   previousCompletion=read(completedKey,null);
+  }
+  const title = code === 'E4.1' ? 'Organizaciones' : study.title;
+  document.title = title + ' - Investigar Accesibilidad Digital';
+  $('titulo').textContent = title;
+  $('descripcion').textContent=study.description;
+  $('cuestionario-miga').textContent=title;
+  $('cuestionario-meta').textContent='Estudio activo · '+study.durationMinutes+' minutos estimados';
+  const notice='Las respuestas se envían al sistema de investigación. No solicitamos tu nombre ni una cuenta de Google. Se genera un código personal seudónimo para vincular participaciones. Los correos opcionales se guardan por separado y el Observatorio publica resultados agregados.';
+  const contact=el('p',privacy.contactText);
+  contact.append(el('a',privacy.contactLabel,{href:'mailto:'+privacy.contactEmail}),'.');
+  $('cuestionario-privacidad').replaceChildren(el('p',notice),...privacy.paragraphs.map(text=>el('p',text)),contact);
+  $('texto-consentimiento').textContent=privacy.consentDisplay.statement;
+  $('instrucciones').replaceChildren(...(study.startInstructions || []).map(text=>el('p',text)));
+  if (previousCompletion) {
+   if (previousCompletion.answers) Object.assign(answers,previousCompletion.answers);
+   organizationCode=previousCompletion.organizationCode || '';
+   sections=questionnaireSections(); render();
+   finish(previousCompletion.message || 'Tus respuestas se han guardado correctamente.',previousCompletion.offer===true);
+   return;
+  }
+  if (!restoreState()) blockView('introduccion');
+ }
+ start().catch(error=>$('modo').textContent=error.message);
 })();

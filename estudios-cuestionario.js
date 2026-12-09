@@ -3,23 +3,35 @@
  const $ = id => document.getElementById(id);
  const base = 'datos/';
  const requested = new URLSearchParams(location.search).get('estudio');
- const id = requested === 'E2' ? 'E2' : 'E1';
+ const id = ['E2','ET.2'].includes(requested) ? 'ET.2' : 'E3.1';
+ const oldIds = {'E3.1':'E1','ET.2':'E2'};
+ const studyTitles = {
+  'E1.1':'Perfil de usuario','E2.1':'Perfil académico','E3.1':'Profesionales','E4.1':'Organización',
+  'ET.1':'Competencias','ET.2':'Casos WCAG','ET.3':'IA y accesibilidad'
+ };
+ const personalStorage = 'iad:fase1:codigo';
+ const randomProof = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))
+  .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+ let submissionProof = randomProof();
+ let fixedRequest = null;
+ let personalCode = '';
+ let organizationCode = '';
+ let edition = '';
  const repeating = new URLSearchParams(location.search).get('repetir') === '1';
  let submissionId = crypto.randomUUID();
  let restoringDraft = false;
  let contactDraft = null;
  let studySent = false;
  let caseFeedback = null;
- const stepLabel = index => 'Paso '+(index+(id==='E2'?0:1))+' de '+(groups.length-(id==='E2'?1:0));
- const mobileLayout = matchMedia('(max-width: 760px)');
- const mobileNavigation = matchMedia('(max-width: 1024px)');
+ const stepLabel = index => 'Paso '+(index+(id==='ET.2'?0:1))+' de '+(groups.length-(id==='ET.2'?1:0));
+ const compactLayout = matchMedia('(max-width: 1024px)');
  const view = name => {
-  for (const panel of ['study-introduction','study-wizard','study-invitation','study-completion']) $(panel).hidden = panel !== name;
+  for (const panel of ['study-introduction','study-wizard','study-completion']) $(panel).hidden = panel !== name;
   document.body.classList.toggle('study-in-progress', name === 'study-wizard');
  };
- const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
- const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { return false; } return true; };
- const remove = key => { try { localStorage.removeItem(key); } catch {} };
+ const read = (key, fallback) => { try { return JSON.parse(sessionStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+ const write = (key, value) => { try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { return false; } return true; };
+ const remove = key => { try { sessionStorage.removeItem(key); } catch {} };
  const text = (target, value) => { $(target).textContent = value || ''; };
  const heading = (target, value) => window.escribirTextoDelPortal($(target),value);
  const el = (tag, value, attrs = {}) => {
@@ -28,33 +40,25 @@
   for (const [key, val] of Object.entries(attrs)) node.setAttribute(key,val);
   return node;
  };
- const idKey = 'investigar:estudios:participante';
+ const idKey = 'iad:fase1:participante';
  const storedParticipant = read(idKey, '');
  const participant = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(storedParticipant) ? storedParticipant : crypto.randomUUID();
- const contactKey = 'investigar:estudios:correo:'+participant;
- const latestSubmissionKey = studyId => 'investigar:estudios:ultimo-envio:'+studyId+':'+participant;
- let endpoint, study, final, countries, versions, draftKey, answers = {}, reused = {}, commonPairs = [], groups = [], step = 0, furthest = 0, started = false, sending = false;
+ const contactKey = 'iad:fase1:correo:'+participant;
+ const latestSubmissionKey = studyId => 'iad:fase1:ultimo-envio:'+studyId+':'+participant;
+ let endpoint, study, final, countries, versions, draftKey, answers = {}, reused = {}, commonPairs = [], groups = [], step = 0, furthest = 0, started = false, sending = false, lastFocusId='', previousCompletion=null;
  const controls = new Map();
 
  function confirmedContactFrom(studyId) {
   const saved=read(contactKey,null);
-  const latestSubmission=read(latestSubmissionKey(studyId),'');
+  const latestSubmission=read(latestSubmissionKey(studyId),'') || read(latestSubmissionKey(oldIds[studyId]),'');
   if (!saved || typeof saved!=='object' || saved.consent!==true ||
-      saved.studyId!==studyId || typeof saved.email!=='string' || saved.submissionId!==latestSubmission ||
+      ![studyId,oldIds[studyId]].includes(saved.studyId) || typeof saved.email!=='string' || saved.submissionId!==latestSubmission ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(saved.email)) return '';
   return saved.email;
  }
 
  function confirmedContactEmail() {
-  return confirmedContactFrom('E1') || confirmedContactFrom('E2');
- }
-
- function previousStudyContactEmail() {
-  return confirmedContactFrom(id==='E1'?'E2':'E1');
- }
-
- function caseFeedbackKey() {
-  return 'investigar:estudios:resultado-E2:'+participant+':'+(versions?.E2 || '1.5');
+  return confirmedContactFrom('E3.1') || confirmedContactFrom('ET.2');
  }
 
  async function load(name) {
@@ -90,7 +94,9 @@
        typeof data.answers.P02 === 'string') {
     throw new Error('El servicio de guardado aún tiene la configuración anterior de «¿Cuál es tu situación actual?». Hay que actualizar Apps Script para aceptar una sola opción.');
    }
-   throw new Error(result.message || 'No se pudo guardar la respuesta.');
+   const error = new Error(result.message || 'No se pudo guardar la respuesta.');
+   error.retryable = result.retryable !== false;
+   throw error;
   }
   return result;
  }
@@ -181,12 +187,33 @@
   };
  }
 
+ function hasDraftAnswers() {
+  return [...controls.values()].some(({q,field})=>{
+   const value = answers[q.id];
+   return !field.hidden && !reused[q.id] && [].concat(value ?? []).some(answer=>
+    answer !== 'not_applicable' && String(answer).trim() !== '');
+  });
+ }
+
+ function draftMessage() {
+  return hasDraftAnswers() ? 'Se han recuperado tus respuestas guardadas y el último paso.'
+   : 'Se ha recuperado un envío pendiente.';
+ }
+
  function persist() {
   if (!started) return;
-  if (!write(draftKey, {layout:3, step, furthest, answers, reused, timing, submissionId, contactDraft, studySent, caseFeedback})) {
+  const active=document.activeElement;
+  if (!$('study-wizard').hidden && $('study-wizard').contains(active) && active.id) lastFocusId=active.id;
+  if (!hasDraftAnswers() && !fixedRequest && !studySent) { remove(draftKey); return; }
+  if (!write(draftKey, {layout:3, step, furthest, answers, reused, timing, submissionId, submissionProof, edition, personalCode, organizationCode, fixedRequest, contactDraft, studySent,focusId:lastFocusId})) {
    text('study-status','El navegador no permite guardar el borrador. Mantén esta página abierta para conservar tus respuestas.');
   }
  }
+ document.addEventListener('focusin',event=>{
+  if (started && !$('study-wizard').hidden && $('study-wizard').contains(event.target) && event.target.id) {
+   lastFocusId=event.target.id; persist();
+  }
+ });
 
  function refresh() {
   let visibleNumber = 0;
@@ -200,7 +227,7 @@
     for (const [option, inputField] of others) { delete answers[otherKey(q, option)]; inputField.control.value = ''; }
     continue;
    }
-   if (id === 'E2') {
+   if (id === 'ET.2') {
     item.displayNumber = String(++visibleNumber);
     item.numberLabel.textContent = item.displayNumber+'.';
    }
@@ -230,6 +257,7 @@
     if (item.control.value !== (answers[otherKey(q,option)] || '')) item.control.value = answers[otherKey(q,option)] || '';
    }
   }
+  updateRouteProgress();
  }
 
  function connectInput(control, key) {
@@ -264,7 +292,7 @@
   const field = el(q.type === 'text' || q.type === 'country' ? 'div' : 'fieldset', '', {class:'questionnaire-field'});
   const key = 'q-' + q.id;
   const title = field.tagName === 'FIELDSET' ? el('legend') : el('label', '', {for:key});
-  const numberLabel = el('strong', id === 'E2' ? '' : q.id.replace(/^P/,'')+'.');
+  const numberLabel = el('strong', id === 'ET.2' ? '' : q.id.replace(/^P/,'')+'.');
   title.append(questionPrompt(q, numberLabel));
   const error = el('p', '', {id:key+'-error', role:'alert', class:'questionnaire-error'});
   const compact = q.presentation === 'compact-scale' ||
@@ -291,7 +319,7 @@
    });
    field.append(scaleHelp);
   }
-  const item = {q, field, panel, error, numberLabel, displayNumber:id === 'E2' ? '' : q.id.replace(/^P/,''),
+  const item = {q, field, panel, error, numberLabel, displayNumber:id === 'ET.2' ? '' : q.id.replace(/^P/,''),
    choices:[], others:new Map(), input:null, help:key+'-help'};
   controls.set(q.id,item);
   if (reused[q.id]) {
@@ -320,7 +348,7 @@
      category = option.group;
     }
     const label=el('label','',{class:'question-option'});
-    const control=el('input','',{type:q.type==='multiple'?'checkbox':'radio',name:key,value:option.id,'aria-describedby':item.help});
+    const control=el('input','',{id:key+'-'+option.id,type:q.type==='multiple'?'checkbox':'radio',name:key,value:option.id,'aria-describedby':item.help});
     if (q.required && q.type!=='multiple') control.required=true;
     label.append(control);
     const scaleOption = compact && Number.isInteger(option.score);
@@ -417,7 +445,7 @@
 
  function updateCaseMedia(panel) {
   const variants = [...panel.querySelectorAll('[data-case-view]')];
-  const preferred = mobileLayout.matches ? 'mobile' : 'desktop';
+  const preferred = compactLayout.matches ? 'mobile' : 'desktop';
   const selected = variants.find(figure => figure.dataset.caseView === preferred) || variants[0];
   if (!selected) return;
   const previous = variants.find(figure => !figure.hidden);
@@ -432,11 +460,36 @@
   if (moveFocus) selected.querySelector('a, summary').focus();
  }
 
- mobileLayout.addEventListener('change', () => {
+ compactLayout.addEventListener('change', () => {
   if (!$('study-wizard').hidden) updateCaseMedia(groups[step]);
  });
 
- function showStep(index) {
+ const stepRoute = $('iad-step-route');
+ stepRoute.addEventListener('change',()=>{
+  if (sending) {stepRoute.value=String(step); return;}
+  showStep(Number(stepRoute.value));
+ });
+
+ function updateRouteProgress() {
+  const steps=$('study-steps').children;
+  for (const [i,panel] of groups.entries()) {
+   const item=steps[i];
+   const option=stepRoute.options[i];
+   if (!item || !option) continue;
+   const answered=(panel.contains($('study-contact')) && Boolean(contactDraft)) ||
+    [...controls.values()].some(({q,field,panel:owner})=>owner===panel && (!field.hidden || reused[q.id]) &&
+     [].concat(answers[q.id] ?? []).some(value=>value!=='not_applicable' && String(value).trim()));
+   const label=(i+(id==='ET.2'?0:1))+'. '+panel.dataset.short;
+   item.classList.toggle('has-answers',answered);
+   option.classList.toggle('has-answers',answered);
+   const button=item.firstElementChild;
+   button.textContent=label;
+   if (answered) button.append(el('span',' (contiene respuestas)',{class:'sr-only'}));
+   option.textContent=label;
+  }
+ }
+
+ function showStep(index,{focusQuestion=false,restoreFocus=false}={}) {
   measureActivity();
   step=index;
   furthest=Math.max(index,furthest);
@@ -448,10 +501,9 @@
   heading('current-step',groups[index].dataset.title);
   text('step-announcement',stepLabel(index));
   const isReview=groups[index].dataset.review==='true';
-  text('study-next',isReview ? 'Finalizar cuestionario' : 'Continuar →');
+  text('study-next',isReview ? 'Enviar respuestas' : 'Continuar →');
   $('study-back').hidden=index===0 || studySent;
   $('study-next').hidden=groups[index].contains($('study-contact'));
-  $('study-review-toggle').hidden=!isReview;
   const action=$('study-back').parentElement;
   const messages=$('submission-messages');
   action.classList.toggle('is-review',isReview);
@@ -461,26 +513,37 @@
   } else {
    $('study-answers').append(messages,action);
   }
+  const routeOption = (panel,i) => (i+(id==='ET.2'?0:1))+'. '+panel.dataset.short;
+  const routeLocked = i => i>furthest || (studySent && i<groups.length-2);
+  stepRoute.replaceChildren(...groups.map((panel,i)=>{
+   const option=el('option',routeOption(panel,i),{value:String(i)});
+   option.disabled=routeLocked(i);
+   return option;
+  }));
+  stepRoute.value=String(index);
   $('study-steps').replaceChildren(...groups.map((panel,i)=>{
    const li=el('li','',{class:i===index?'current':i<index?'done':''});
-   const button=el('button',(i+(id==='E2'?0:1))+'. '+panel.dataset.short,{type:'button',class:'step-link'});
+   const button=el('button',routeOption(panel,i),{type:'button',class:'step-link'});
    if(i===index) button.setAttribute('aria-current','step');
-   button.disabled=i>furthest || (studySent && i<groups.length-2);
+   button.disabled=routeLocked(i);
    button.addEventListener('click',()=>{ if (!sending) showStep(i); });
    li.append(button);return li;
   }));
-  if (index===groups.length-1) renderReview();
-  const title = $('current-step');
-  if (id==='E1' && mobileNavigation.matches) {
-   title.focus({preventScroll:true});
-   requestAnimationFrame(()=>{
-    if (step===index && document.activeElement===title) {
-     const top = window.scrollY + title.getBoundingClientRect().top - 16;
-     window.scrollTo({top,behavior:'instant'});
-    }
-   });
-  } else {
-   title.focus();
+  updateRouteProgress();
+  if (isReview) {
+   renderReview();
+   groups[index].append($('iad-codes'));
+  }
+  const firstQuestion = [...controls.values()].find(({field,input,choices})=>
+   groups[index].contains(field) && !field.hidden && (input || choices.some(({control})=>!control.disabled)));
+  const options = firstQuestion?.choices.filter(({control})=>!control.disabled) || [];
+  const target = firstQuestion?.input || options.find(({control})=>control.checked)?.control ||
+   options[0]?.control || $('current-step');
+  if (focusQuestion) {
+   target.focus({preventScroll:true});
+   (firstQuestion?.field || target).scrollIntoView({block:'start',behavior:'instant'});
+  } else if (restoreFocus && lastFocusId) {
+   document.getElementById(lastFocusId)?.focus({preventScroll:true});
   }
   persist();
  }
@@ -576,7 +639,7 @@
    const panel=buildPanel('Antes de enviar','Revisión final');
    for (const q of study.controlQuestions) panel.append(question(q,panel));
   }
-  const contactPanel = buildPanel(final.contact.title,'Correo opcional');
+  const contactPanel = buildPanel(final.contact.title,'Participación futura');
   const contact = $('study-contact');
   contactPanel.append(contact);
   contact.hidden = false;
@@ -585,8 +648,8 @@
   reviewPanel.dataset.review='true';
   reviewPanel.append(el('p','Revisa tus respuestas antes de finalizar el cuestionario.'));
   const review = el('div','',{id:'study-review',class:'review'});
-  const toggle = el('button','Mostrar las respuestas',{
-   id:'study-review-toggle',type:'button',class:'button outline','aria-controls':review.id
+  const toggle = el('button','Mostrar todas las respuestas',{
+   id:'study-review-toggle',type:'button',class:'button outline','aria-controls':review.id,'aria-expanded':'false'
   });
   const status = el('p','',{class:'sr-only',role:'status'});
   toggle.addEventListener('click',()=>{
@@ -597,24 +660,25 @@
    status.textContent = expand ? 'Se han desplegado todas las categorías.' : 'Se han plegado todas las categorías.';
   });
   review.addEventListener('toggle',updateReviewToggle,true);
-  reviewPanel.append(status,review);
-  $('study-wizard').querySelector('.wizard-action').append(toggle);
+  reviewPanel.append(toggle,status,review);
   refresh();
  }
 
  function updateReviewToggle() {
   const categories = [...$('study-review').querySelectorAll('details')];
-  text('study-review-toggle',categories.length && categories.every(category=>category.open)
-   ? 'Ocultar las respuestas' : 'Mostrar las respuestas');
+  const expanded = categories.length > 0 && categories.every(category=>category.open);
+  const toggle = $('study-review-toggle');
+  toggle.setAttribute('aria-expanded',String(expanded));
+  toggle.textContent = expanded ? 'Ocultar todas las respuestas' : 'Mostrar todas las respuestas';
  }
 
  function renderReview() {
   const root=$('study-review');
   const openCategories = new Set([...root.querySelectorAll('details[open]')].map(category=>category.dataset.title));
   root.replaceChildren();
-  if (id==='E1') root.append(el('p', contactDraft
-   ? 'El correo opcional se guardará al enviar las respuestas.'
-   : 'Has elegido enviar las respuestas sin facilitar un correo electrónico.'));
+  if (id==='E3.1') root.append(el('p', studySent
+   ? contactDraft ? 'El correo opcional se ha guardado correctamente.' : 'Has enviado las respuestas sin facilitar un correo electrónico.'
+   : contactDraft ? 'El correo opcional se guardará al enviar las respuestas.' : 'Has elegido enviar las respuestas sin facilitar un correo electrónico.'));
   for (const panel of groups) {
    const fields=[...controls.values()].filter(item=>item.panel===panel && (!item.field.hidden || reused[item.q.id]));
    if (!fields.length) continue;
@@ -650,16 +714,18 @@
   o05:'documents',o06:'specialist',o07:'specialist',o08:'specialist',o09:'specialist'
  };
  function commonKey(studyId) {
-  return 'investigar:estudios:comunes:'+studyId+':'+versions[studyId];
+  return 'iad:fase1:comunes:'+studyId+':'+versions[studyId];
  }
- function renderCourses(destination) {
+ function renderCourses() {
   const section = $('study-courses');
-  destination.append(section);
-  const areas = answers.P03 || read(commonKey('E1'),{}).P03 || [];
+  const areas = answers.P03 || read(commonKey('E3.1'),{}).P03 || [];
   section.hidden = !areas.length;
   if (section.hidden) return;
   const recommended = areas.map(area=>coursesByArea[area]).filter(key=>key && key !== 'specialist');
   const modules = [...new Set([...recommended,'specialist'])];
+  text('study-course-intro',modules.length>1
+   ? 'Te proponemos estos cursos de formación según tu perfil.'
+   : 'Te proponemos este curso según tu perfil.');
   $('study-course-list').replaceChildren(...modules.map(key=>{
    const [title,description,path] = courseCatalog[key];
    const specialist = key === 'specialist';
@@ -674,12 +740,12 @@
  }
 
  function configureContact() {
-  const previousEmail=previousStudyContactEmail();
-  $('contact-email').value = contactDraft?.email || previousEmail;
-  $('contact-consent').checked = Boolean(contactDraft || previousEmail);
+  $('contact-email').value = contactDraft?.email || '';
+  $('contact-consent').checked = Boolean(contactDraft);
   text('email-copy',final.contact.description);
   text('email-label',final.contact.emailLabel);
-  text('contact-label',final.contact.consentLabel);
+  text('contact-label','Deseo recibir información sobre nuevos estudios y nuevas ediciones de los estudios de accesibilidad digital.');
+  updateContactVisibility();
   text('contact-submit',final.contact.submitLabel);
   text('contact-skip',final.contact.skipLabel);
  }
@@ -688,9 +754,9 @@
   const section=$('case-results');
   const notice=$('case-results-unavailable');
   const cases=Array.isArray(caseFeedback?.cases) ? caseFeedback.cases : [];
-  const available=study?.id==='E2' && cases.length===6 && Number.isFinite(caseFeedback.score);
+  const available=study?.id==='ET.2' && cases.length===6 && Number.isFinite(caseFeedback.score);
   section.hidden=!available;
-  notice.hidden=study?.id!=='E2' || available || !endpoint;
+  notice.hidden=study?.id!=='ET.2' || available || !endpoint;
   if (!available) return;
   text('case-score',caseFeedback.score.toLocaleString('es-ES')+' / 10');
   text('case-score-count',caseFeedback.correctCount+' de '+caseFeedback.total+' respuestas correctas');
@@ -720,7 +786,7 @@
    copy.append(el('p','Criterio WCAG relacionado: '+item.wcag+(criterion?' · '+criterion:'')),el('p','Explicación del caso: '+item.explanation));
    const desktop=caseItem?.images?.find(image=>image.view==='desktop');
    const mobile=caseItem?.images?.find(image=>image.view==='mobile');
-   const preferred=mobileLayout.matches?'mobile':'desktop';
+   const preferred=compactLayout.matches?'mobile':'desktop';
    const media=caseItem?.images?.find(image=>image.view===preferred)||desktop||mobile;
    if (media) {
     const figure=el('figure','',{class:'case-feedback-figure'});
@@ -742,17 +808,50 @@
   }));
  }
 
- mobileLayout.addEventListener('change',()=>{
+ compactLayout.addEventListener('change',()=>{
   if (!$('case-results').hidden) renderCaseFeedback();
  });
 
+ function populateFinalResponses() {
+  const target=$('final-responses-content');
+  const source=$('study-review');
+  const hasSavedAnswers=Object.keys(answers).length>0;
+  const groups=source && hasSavedAnswers ? [...source.children].filter(node=>node.matches('details')).map(node=>{
+   const clone=node.cloneNode(true); clone.open=false; return clone;
+  }) : [];
+  if (organizationCode) {
+   const group=el('details','',{class:'review-section'});
+   const list=el('dl'); list.append(el('dt','Código de organización'),el('dd',organizationCode));
+   group.append(el('summary','Vinculación con la organización'),list); groups.push(group);
+  }
+  target.replaceChildren(...groups);
+  const disclosure=$('final-responses-disclosure');
+  disclosure.open=false;
+  $('final-responses-section').hidden=groups.length===0;
+  const toggle=$('final-responses-toggle');
+  toggle.hidden=groups.length===0;
+  toggle.setAttribute('aria-expanded','false'); toggle.textContent='Mostrar todas las respuestas';
+  toggle.onclick=()=>{
+   const categories=[...target.querySelectorAll(':scope > details')];
+   const expand=categories.some(category=>!category.open);
+   for (const category of categories) category.open=expand;
+   const expanded=categories.length>0 && categories.every(category=>category.open);
+   toggle.setAttribute('aria-expanded',String(expanded));
+   toggle.textContent=expanded?'Ocultar todas las respuestas':'Mostrar todas las respuestas';
+   $('final-responses-status').textContent=expanded?'Se muestran las respuestas enviadas.':'Se han ocultado las respuestas enviadas.';
+  };
+ }
+
  function completion() {
-  const practice = study?.id === 'E2';
-  if (practice && !caseFeedback && !repeating) caseFeedback=read(caseFeedbackKey(),null);
+  for (const link of $('study-completion').querySelectorAll('[data-next-study]')) {
+   link.hidden = link.dataset.nextStudy === study?.id;
+  }
+  const practice = study?.id === 'ET.2';
   text('completion-title',final.title);
+  populateFinalResponses();
   text('completion-copy',practice
-   ? endpoint ? 'Has finalizado el Estudio 2. Tus respuestas se han guardado correctamente.' : 'Has finalizado la vista previa del Estudio 2. Las respuestas no se enviaron.'
-   : final.description);
+   ? endpoint ? 'Has finalizado Casos WCAG. Tus respuestas se han guardado correctamente.' : 'Has finalizado la vista previa de Casos WCAG. Las respuestas no se enviaron.'
+   : endpoint ? 'Tus respuestas se han guardado correctamente.' : 'Has completado la vista previa. Las respuestas no se enviaron.');
   const email = practice ? '' : confirmedContactEmail();
   text('completion-email-value',email);
   $('completion-email').hidden = !email;
@@ -761,37 +860,34 @@
   text('results-title',final.results.title);
   text('results-copy',final.results.description);
   text('results-link',final.results.label);
-  $('results-link').href = 'index.html#observatorios';
   text('home-link',final.homeLabel);
-  renderCourses($('study-completion'));
+  renderCourses();
   view('study-completion');
   if (study) {
    const repeatLink = $('repeat-completed');
-   repeatLink.href = study.id==='E2' ? 'participa-estudios.html?estudio=E2&repetir=1' : 'participa-estudios.html?repetir=1';
+   repeatLink.href = study.id==='ET.2' ? 'participa-estudios.html?estudio=ET.2&repetir=1' : 'participa-estudios.html?estudio=E3.1&repetir=1';
    repeatLink.hidden = !endpoint;
   } else if (endpoint) {
-   $('repeat-completed').href = 'participa-estudios.html?repetir=1';
-   $('repeat-completed').hidden = !read(commonKey('E1'),null);
+   $('repeat-completed').href = 'participa-estudios.html?estudio=E3.1&repetir=1';
+   $('repeat-completed').hidden = !read(commonKey('E3.1'),null);
   }
-  requestAnimationFrame(() => $('completion-title').focus({preventScroll:false}));
+  requestAnimationFrame(() => $('completion-title').focus());
  }
 
  function completed(alreadyRecorded = false) {
   remove(draftKey);
   started=false;
   text('study-status','');
-  if (id==='E2') {
-   remove(commonKey('E2'));
-   write('investigar:estudios:completado:E2:'+study.version,true);
+  if (id==='ET.2') {
+   remove(commonKey('ET.2'));
+   if (endpoint) write('iad:fase1:completado:ET.2:'+study.version,{answers:structuredClone(answers),organizationCode});
    completion();
    return;
   }
-  if (!endpoint) {
-   text('study-status','Vista previa completada. Las respuestas no se enviaron.');
-  } else if (!alreadyRecorded) {
-   write('investigar:estudios:completado:'+study.id+':'+study.version,true);
+  if (!alreadyRecorded) {
+   write('iad:fase1:completado:'+study.id+':'+study.version,{answers:structuredClone(answers),organizationCode});
    const saved = Object.fromEntries(commonPairs.flatMap(([from,to]) => {
-    const key=study.id==='E1'?from:to;
+    const key=study.id==='E3.1'?from:to;
     const value=answers[key];
     // La opción «Otro» requiere texto libre y se vuelve a preguntar.
     return value && value!=='not_applicable' && !(key==='P01' && value==='o06') ? [[key,value]] : [];
@@ -799,27 +895,25 @@
    saved.P03 = answers.P03;
    write(commonKey(study.id),saved);
   }
-  if (completedOther()) { completion(); return; }
-  text('invitation-title',study.completion.title);
-  text('invitation-description',endpoint?study.completion.description:'Has terminado la vista previa del Estudio 1.');
-  text('invitation-question',study.completion.invitationTitle);
-  const {invitationText,invitationEmphasis} = study.completion;
-  const emphasisStart = invitationEmphasis ? invitationText.indexOf(invitationEmphasis) : -1;
-  if (emphasisStart < 0) text('invitation-text',invitationText);
-  else $('invitation-text').replaceChildren(
-   invitationText.slice(0,emphasisStart),
-   el('strong',invitationEmphasis),
-   invitationText.slice(emphasisStart+invitationEmphasis.length)
-  );
-  text('invite-e2',study.completion.actions.find(action=>action.target==='E2').label);
-  text('invite-finish',study.completion.actions.find(action=>action.target==='completion').label);
-  $('repeat-profile').hidden = !endpoint;
-  renderCourses($('study-invitation'));
-  view('study-invitation');
-  $('invitation-title').focus();
+  completion();
  }
 
- function completedOther() { return endpoint && read('investigar:estudios:completado:E2:'+versions.E2,false); }
+ function updateContactVisibility() {
+  const enabled = $('contact-consent').checked;
+  $('iad-email-field').hidden = !enabled;
+  $('contact-email').disabled = !enabled;
+ }
+ $('contact-consent').addEventListener('change',() => {
+  updateContactVisibility();
+  text('contact-email-error','');
+  text('contact-error','');
+  $('contact-email').removeAttribute('aria-invalid');
+  $('contact-consent').removeAttribute('aria-invalid');
+  if (!$('contact-consent').checked) {
+   $('contact-email').value = '';
+   contactDraft = null;
+  }
+ });
 
  function advanceContact(saveEmail) {
   const email = $('contact-email');
@@ -827,8 +921,17 @@
   text('contact-email-error','');
   text('contact-error','');
   for (const input of [email,consent]) input.removeAttribute('aria-invalid');
+  if (!saveEmail && consent.checked) {
+   const validEmail = email.value.trim() && email.validity.valid;
+   text('contact-email-error',validEmail
+    ? 'Pulsa «Guardar correo electrónico» para recibir información o desmarca la casilla para continuar sin guardarlo.'
+    : 'Introduce un correo electrónico válido para recibir información o desmarca la casilla para continuar sin correo.');
+   if (!validEmail) email.setAttribute('aria-invalid','true');
+   (validEmail ? $('contact-submit') : email).focus();
+   return;
+  }
   if (saveEmail && (!email.value.trim() || !email.validity.valid || !consent.checked)) {
-   const invalidEmail = !email.value.trim() || !email.validity.valid;
+   const invalidEmail = consent.checked && (!email.value.trim() || !email.validity.valid);
    if (invalidEmail) {
     $('contact-email-error').append(
      el('span','⚠︎',{'aria-hidden':'true'}),
@@ -848,6 +951,7 @@
    contactDraft = null;
    email.value = '';
    consent.checked = false;
+   updateContactVisibility();
   }
   text('submission-error','');
   showStep(step+1);
@@ -863,6 +967,8 @@
    text('consent-error','Marca la casilla de participación voluntaria para comenzar.');
    agreement.setAttribute('aria-invalid','true');agreement.focus();return;
   }
+  personalCode = read(personalStorage,'');
+  organizationCode = $('iad-organization').value.trim();
   if (study.caseInstructions) answers[study.caseInstructions.confirmation.id] = true;
   if (!write(idKey,participant)) text('study-status','Este navegador bloquea el almacenamiento local. Mantén la página abierta para conservar tus respuestas.');
   timing.startedAt ||= new Date().toISOString();
@@ -870,7 +976,11 @@
   interact();
   agreement.removeAttribute('aria-invalid');text('consent-error','');
   view('study-wizard');showStep(step);
-  if (restoringDraft) text('study-status','Se han recuperado el borrador y el último paso guardado.');
+  if (restoringDraft) text('study-status',draftMessage());
+ });
+ $('iad-organization').addEventListener('input',()=>{
+  organizationCode=$('iad-organization').value.trim();
+  if (!fixedRequest) persist();
  });
  $('study-agreement').addEventListener('change',()=>{
   $('study-agreement').removeAttribute('aria-invalid');text('consent-error','');
@@ -883,11 +993,11 @@
  $('study-answers').addEventListener('submit',async event=>{
   event.preventDefault();
   if (sending) return;
-  if (groups[step].contains($('study-contact'))) { advanceContact(true);return; }
-  if (!validate(groups[step])) return;
-  if (step<groups.length-1) { showStep(step+1);return; }
+  if (!fixedRequest && groups[step].contains($('study-contact'))) { advanceContact(true);return; }
+  if (!fixedRequest && !validate(groups[step])) return;
+  if (!fixedRequest && step<groups.length-1) { showStep(step+1,{focusQuestion:true});return; }
   for (const [i,panel] of groups.entries()) {
-   if (i === step) continue;
+   if (fixedRequest || i === step) continue;
    panel.hidden = false;
    if (!validate(panel)) { showStep(i);validate(panel);return; }
    panel.hidden = true;
@@ -902,18 +1012,26 @@
   text('step-announcement','Guardando tus respuestas…');
   try {
    if (!studySent) {
-    const result = await send({kind:'study',participant,submissionId,studyId:id,version:study.version,consent:true,answers,reused,metadata});
+    if (!fixedRequest) {
+     organizationCode=$('iad-organization').value.trim();
+     $('iad-organization').removeAttribute('aria-invalid');
+     text('iad-codes-error','');
+     edition=(await send({kind:'edition',studyId:id,version:study.version})).edition;
+     fixedRequest = {kind:'study',submissionId,submissionProof,studyId:id,edition,
+      version:study.version,consent:true,answers:structuredClone(answers),
+      reused:Object.fromEntries(Object.entries(reused).map(([key,source])=>[key,({E1:'E3.1',E2:'ET.2'}[source] || source)])),
+      metadata,personalCode,organizationCode};
+     persist();
+    }
+    const result = await send(fixedRequest);
     if (result.submissionId !== submissionId) throw new Error('La aplicación de guardado debe actualizarse antes de confirmar este envío.');
     studySent = true;
-    if (id==='E2' && result.caseFeedback?.cases?.length===6) {
-     caseFeedback=result.caseFeedback;
-     write(caseFeedbackKey(),caseFeedback);
-    }
+    if (result.personalCode) write(personalStorage,result.personalCode);
     write(latestSubmissionKey(id),submissionId);
     persist();
    }
    if (contactDraft) {
-    await send({kind:'contact',participant,submissionId,studyId:id,email:contactDraft.email,consent:true});
+    await send({kind:'contact',submissionId,submissionProof,email:contactDraft.email,consent:true,consentVersion:'fase1-real'});
     write(contactKey,{email:contactDraft.email,submissionId,studyId:id,consent:true});
    }
    if (repeating) {
@@ -925,8 +1043,23 @@
   } catch(error) {
    if (studySent) {
     showStep(step);
-    text('submission-error','Tus respuestas se han guardado. El correo sigue pendiente. Pulsa «Enviar respuestas» para reintentar o vuelve a «Correo opcional» para continuar sin facilitarlo.');
-   } else text('submission-error',error.message+' Tus respuestas siguen en el borrador.');
+    text('submission-error','Tus respuestas se han guardado. El correo sigue pendiente. Pulsa «Enviar respuestas» para reintentar o vuelve a «Participación futura» para continuar sin facilitarlo.');
+   } else if (error.retryable === false) {
+    fixedRequest = null;
+    if (error.message.startsWith('El código personal no es válido')) {
+     personalCode='';
+     remove(personalStorage);
+     text('submission-error','La vinculación de esta pestaña ya no está disponible. Vuelve a pulsar «Enviar respuestas» para enviar tus respuestas.');
+    } else if (error.message.startsWith('El código de organización no es válido')) {
+     $('iad-codes').open=true;
+     $('iad-organization').setAttribute('aria-invalid','true');
+     text('iad-codes-error',error.message);
+     $('iad-organization').focus();
+     persist();
+     return;
+    } else text('submission-error',error.message);
+    persist();
+   } else text('submission-error',error.message+' El siguiente intento utilizará el mismo envío.');
    $('submission-error').focus();
   }
   finally {
@@ -937,68 +1070,99 @@
  });
 
  async function start() {
-  const [config, study1, study2, completionData, countryList, info] = await Promise.all([
-   load('config.json'),load('estudio1.json'),load('estudio2.json'),load('pantalla_final.json?v=3'),load('paises.json'),
+  if (['E4.1','ET.3'].includes(requested)) {
+   location.replace('cuestionario.html?estudio=' + requested);
+   return;
+  }
+  const [config, study1, wcagQuestionnaire, completionData, countryList, info] = await Promise.all([
+   load('config.json'),load('E3.1_Perfil_Profesional.json'),load('ET.2_Casos_WCAG.json'),load('pantalla_final.json?v=3'),load('paises.json'),
    load('privacidad.json')
   ]);
-  endpoint = config.submitUrl; final=completionData; countries=countryList; versions={E1:study1.version,E2:study2.version};
+  const study2 = {...wcagQuestionnaire,id:'ET.2'};
+  const candidate = config.submitUrl;
+  if (candidate === '/api/iad') endpoint = candidate;
+  else {
+   try {
+    const url = new URL(candidate,location.href);
+    endpoint = url.protocol === 'https:' && url.hostname === 'script.google.com' &&
+     /^\/macros\/s\/[\w-]+\/exec$/.test(url.pathname) ? url.href : '';
+   } catch { endpoint = ''; }
+  } final=completionData; countries=countryList; versions={'E3.1':study1.version,'ET.2':study2.version};
+  if (!endpoint) { text('study-meta','Guardado no disponible'); text('study-status','La participación está deshabilitada hasta que se configure el servicio de guardado.'); return; }
+  if (requested && !['E1','E1.3','E3.1','E2','ET.2','final'].includes(requested)) {
+   if (Object.prototype.hasOwnProperty.call(studyTitles,requested)) {
+    const title = studyTitles[requested];
+    text('study-crumb',title);
+    heading('study-title',title);
+    document.title = title + ' - Investigar Accesibilidad Digital';
+   }
+   text('study-description','El cuestionario solicitado aún no está disponible en este entorno.');
+   return;
+  }
   if (requested==='final') { text('study-crumb','Confirmación'); text('study-description','');
-   if (!endpoint) text('study-status','Vista previa. Esta versión aún no está recogiendo respuestas.');
    completion();return; }
-  study=id==='E2'?study2:study1;
-  text('study-crumb',id==='E2' ? 'Estudio 2 · Pautas WCAG' : 'Estudio 1 · Perfil y experiencia');
+  study=id==='ET.2'?study2:{...study1,id:'E3.1'};
+  const title = studyTitles[id];
+  text('study-crumb',title);
+  document.title = title + ' - Investigar Accesibilidad Digital';
   commonPairs=study2.sections.flatMap(section=>section.questions)
    .filter(q=>q.reuseFrom).map(q=>[q.reuseFrom.questionId,q.id]);
-  draftKey='investigar:estudios:borrador:'+id+':'+study.version;
-  const draft=read(draftKey,null);
-  const previousEmail=previousStudyContactEmail();
-  if (previousEmail)
-   text('study-status','Se ha recuperado el correo electrónico guardado en el Estudio '+(id==='E1'?'2':'1')+'.');
-  const committed=read('investigar:estudios:completado:'+id+':'+study.version,false);
-  if (endpoint && committed && !draft && !repeating && location.hash!=='#privacidad') {
-   heading('study-title',study.title);text('study-description',study.description);completed(true);return;
+  draftKey='iad:fase1:borrador:'+id+':'+study.version;
+  const oldDraftKey='iad:fase1:borrador:'+oldIds[id]+':'+study.version;
+  const completedKey='iad:fase1:completado:'+id+':'+study.version;
+  if (repeating) {
+   remove(completedKey); remove(draftKey); remove(oldDraftKey);
+   const cleanUrl=new URL(location.href); cleanUrl.searchParams.delete('repetir'); history.replaceState(null,'',cleanUrl);
+  } else {
+   previousCompletion=read(completedKey,null);
+   if (previousCompletion) {
+    if (previousCompletion.answers) answers=previousCompletion.answers;
+    organizationCode=previousCompletion.organizationCode || '';
+    studySent=true;
+   }
   }
+  const draft=previousCompletion ? null : read(draftKey,null) || read(oldDraftKey,null);
+  if (draft && write(draftKey,draft)) remove(oldDraftKey);
+  $('iad-codes').hidden = false;
   if (draft) {
-   restoringDraft = true;
-   answers=draft.answers; reused=draft.reused;
+   answers=draft.answers || {}; reused=draft.reused || {};
    submissionId = draft.submissionId || submissionId;
+   submissionProof = draft.submissionProof || submissionProof;
+   edition = draft.edition || '';
+   personalCode = draft.personalCode || '';
+   organizationCode = draft.organizationCode || '';
+   $('iad-organization').value=organizationCode;
+   fixedRequest = draft.fixedRequest || null;
    contactDraft = draft.contactDraft || null;
    studySent = draft.studySent === true;
-   caseFeedback = id==='E2' ? draft.caseFeedback || read(caseFeedbackKey(),null) : null;
-   const offset = id==='E2' && draft.layout!==2 && draft.layout!==3 ? 1 : 0;
+   const offset = id==='ET.2' && draft.layout!==2 && draft.layout!==3 ? 1 : 0;
    step = Math.max(0,(draft.step || 0)-offset);
    if (draft.timing) timing = draft.timing;
    furthest=Math.min(99,Math.max(0,(draft.furthest || draft.step || 0)-offset));
-  } else if (!repeating && id==='E1') {
-   const saved=read(commonKey('E2'),{});
-   for(const [left,right] of commonPairs) {
-    const from=id==='E1'?right:left, to=id==='E1'?left:right;
-    if (!saved[from]) continue;
-    answers[to]=saved[from]; reused[to]=id==='E1'?'E2':'E1';
-   }
+   lastFocusId=draft.focusId || '';
   }
   const situation = study.sections.flatMap(section=>section.questions).find(q=>q.id==='P02');
   if (situation?.type==='single' && !situation.options.some(option=>option.id===answers.P02)) {
    delete answers.P02;
    delete reused.P02;
   }
-  heading('study-title',study.title);text('study-description',study.description);
-  text('study-meta',(endpoint?'Estudio activo':'Vista previa')+' · '+study.durationMinutes+' minutos estimados');
+  heading('study-title',title);text('study-description',study.description);
+  text('study-meta','Estudio activo · '+study.durationMinutes+' minutos estimados');
   text('study-notice',study.introNotice || 'La participación es voluntaria. Puedes retomar un borrador desde este navegador.');
-  for(const paragraph of info.paragraphs) $('privacy-copy').append(el('p',paragraph));
-  $('privacy-copy').append(el('p',id==='E2'
-   ? 'Al completar el Estudio 2, tus respuestas se guardarán en la hoja del estudio. Si recargas la página antes de terminar, podrás retomarlas desde este navegador. Si facilitaste y guardaste tu correo en el Estudio 1 desde este navegador, se mostrará en este cuestionario.'
-   : 'El borrador se guarda en este navegador para que puedas retomarlo. Tras el envío, el navegador conserva el código de participación y las respuestas de selección comunes a ambos estudios. Si facilitas tu correo, se guarda con ese mismo código en la pestaña de contactos y en este navegador.'));
+  $('privacy-copy').append(el('p','El borrador se conserva en esta pestaña. No solicitamos tu nombre ni una cuenta de Google. Se genera un código personal seudónimo para vincular tus participaciones; las respuestas y los correos opcionales se guardan por separado en Google Sheets con acceso restringido al equipo de investigación. El Observatorio publica resultados agregados y reserva los grupos pequeños para proteger la privacidad.'));
   const timingNotice = 'Para analizar la participación registramos la fecha y hora de inicio y fin, las duraciones, el tipo de dispositivo, la familia del navegador y el idioma del cuestionario.';
-  if (id==='E1') $('privacy-copy').append(el('p',timingNotice));
-  else $('privacy-copy').append(el('p',timingNotice+' En el Estudio 2 también registramos el tiempo activo de cada caso.'));
+  if (id==='E3.1') $('privacy-copy').append(el('p',timingNotice));
+  else $('privacy-copy').append(el('p',timingNotice+' En Casos WCAG también registramos el tiempo activo de cada caso.'));
   const contact=el('p',info.contactText);
   contact.append(el('a',info.contactLabel,{href:'mailto:'+info.contactEmail}),'.');
   $('privacy-copy').append(contact);
   text('agreement-label',info.consentDisplay.statement);
   buildStudyIntroduction();
   build();
-  if (draft && id==='E2' && draft.layout===2) {
+  if (previousCompletion) {
+   renderReview(); completion(); return;
+  }
+  if (draft && id==='ET.2' && draft.layout===2) {
    const contactStep=groups.findIndex(panel=>panel.contains($('study-contact')));
    const controlStep=groups.findIndex(panel=>[...controls.values()].some(item=>item.panel===panel && item.q.id==='P53'));
    const translatePreviousStep=index=>index===contactStep?controlStep:index===controlStep?contactStep:index;
@@ -1010,15 +1174,21 @@
   step = Math.min(groups.length-1,step);
   furthest = Math.min(groups.length-1,furthest);
   const confirmed = !study.caseInstructions || answers[study.caseInstructions.confirmation.id]===true;
-  if (draft && confirmed && location.hash!=='#privacidad') {
+  restoringDraft = Boolean(draft && confirmed && (hasDraftAnswers() || fixedRequest || studySent));
+  if (draft && !restoringDraft) {
+   remove(draftKey);
+   answers={}; reused={}; step=0; furthest=0;
+   timing={startedAt:null,activeMs:0,caseMs:{}};
+   fixedRequest=null; contactDraft=null; studySent=false;
+   personalCode=''; organizationCode=''; edition='';
+   $('iad-organization').value='';
+   configureContact();
+   refresh();
+  }
+  if (restoringDraft && location.hash!=='#privacidad') {
    timing.startedAt ||= new Date().toISOString();
-   started=true;interact();view('study-wizard');showStep(step);
-   const recoveredDraft=id==='E2'
-    ? 'Se han recuperado tus respuestas guardadas en este navegador. Puedes continuar desde el último paso completado.'
-    : 'Se han recuperado el borrador y el último paso guardado.';
-   text('study-status',previousEmail
-    ? recoveredDraft+' También se ha recuperado el correo guardado en el Estudio '+(id==='E1'?'2':'1')+'.'
-    : recoveredDraft);
+   started=true;interact();view('study-wizard');showStep(step,{restoreFocus:true});
+   text('study-status',draftMessage());
   } else {
    view('study-introduction');
    if (location.hash==='#privacidad') $('privacidad').open=true;

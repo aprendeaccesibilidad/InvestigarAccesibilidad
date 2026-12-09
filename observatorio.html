@@ -1,15 +1,104 @@
 <!doctype html>
 <html lang="es">
-<head>
- <meta charset="utf-8">
- <meta name="viewport" content="width=device-width, initial-scale=1">
- <title>Acceso al Observatorio - Investigar Accesibilidad Digital</title>
- <script>location.replace('observatorio-estudios.html');</script>
+<head><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T7JVJGSD"></script><script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#830051"><meta name="description" content="Consulta los resultados agregados y el estado de los estudios de accesibilidad digital."><title>Observatorio - Investigar Accesibilidad Digital</title><link rel="icon" type="image/svg+xml" href="assets/iad-favicon.svg"><link rel="stylesheet" href="styles.css?v=portal-38">  <link rel="stylesheet" href="iad-cabecera.css">
 </head>
-<body>
- <main>
-  <h1>Acceso al Observatorio</h1>
-  <p><a href="observatorio-estudios.html">Consultar los resultados de los estudios</a></p>
- </main>
-</body>
-</html>
+<body><a class="skip" href="#contenido">Saltar al contenido</a><div class="iad-topline"></div>
+<header class="site-header iad-header">
+  <div class="iad-header-row">
+    <a class="iad-brand" href="index.html">
+      <span>Investigar</span>
+      <span class="iad-brand-accent">Accesibilidad</span>
+      <span>Digital</span>
+    </a>
+    <nav class="iad-header-nav" aria-label="Navegación principal">
+      <a href="index.html" data-site-item="inicio">Inicio</a>
+      <a href="estudios.html" data-site-item="estudios">Estudios</a>
+      <a href="observatorio.html" data-site-item="observatorios" aria-current="page">Observatorios</a>
+      <a href="sobre-el-proyecto.html" data-site-item="proyecto">Sobre el proyecto</a>
+    </nav>
+  </div>
+</header>
+<nav class="container breadcrumbs" aria-label="Migas de navegación">
+ <ol><li><a href="index.html">Inicio</a></li><li><span aria-current="page">Observatorio</span></li></ol>
+</nav>
+<main id="contenido" tabindex="-1">
+ <section class="hero page-hero">
+  <div class="container">
+   <h1>Observatorio de <span class="brand-accent">Accesibilidad</span> <span class="iad-title-ink">Digital</span></h1>
+   <p>Resultados agregados de los estudios de accesibilidad digital.</p>
+  </div>
+ </section>
+ <section class="container section portal-directory-section" aria-labelledby="observatory-studies">
+  <h2 id="observatory-studies">Resultados por estudio</h2>
+  <!-- a11y: needs manual verification — comprobar el anuncio de carga y disponibilidad de resultados con lector de pantalla. -->
+  <p id="observatory-status" role="status" aria-atomic="true"></p>
+  <p id="observatory-error" role="alert"></p>
+  <noscript><p>Activa JavaScript para consultar los recuentos de respuestas.</p></noscript>
+  <div id="observatory-cards" class="grid-2">
+    <article id="perfil-profesional" class="card home-study-preview" tabindex="-1">
+     <h3>Profesionales</h3>
+     <p>Trayectoria y práctica profesional</p>
+     <p>Trayectoria, formación y práctica profesional en accesibilidad digital.</p>
+     <p class="home-study-status" data-observatory-study="E3.1" data-preparation="false">Resultados pendientes de consulta.</p>
+     <a class="button outline" href="observatorio-estudio-1.html">Ver resultados del perfil profesional</a>
+    </article>
+    <article id="perfil-organizacion" class="card home-study-preview" tabindex="-1">
+     <h3>Organizaciones</h3>
+     <p>Compromiso y prácticas organizativas</p>
+     <p>Prácticas, recursos y madurez inicial de las organizaciones en accesibilidad digital.</p>
+     <p class="home-study-status" data-observatory-study="E4.1" data-preparation="false">Sin resultados publicados.</p>
+     <details class="observatory-results" data-results-study="E4.1">
+      <summary class="button outline">Ver resultados de Organizaciones</summary>
+      <p class="observatory-results-status" role="status" aria-atomic="true"></p>
+      <div class="observatory-results-content"></div>
+     </details>
+    </article>
+    <article id="casos-wcag" class="card home-study-preview" tabindex="-1">
+     <h3>Casos WCAG</h3>
+     <p>Conocimientos demostrados de las WCAG</p>
+     <p>Seis casos prácticos para estudiar cómo se interpretan y aplican los criterios WCAG.</p>
+     <p class="home-study-status" data-observatory-study="ET.2" data-preparation="false">Resultados pendientes de consulta.</p>
+     <a class="button outline" href="observatorio-estudio-2.html">Ver resultados de Casos WCAG</a>
+    </article>
+    <article id="ia-accesibilidad" class="card home-study-preview" tabindex="-1">
+     <h3>IA y accesibilidad</h3>
+     <p>Competencias, prácticas y necesidades específicas de IA</p>
+     <p>Encuesta independiente sobre usos, barreras y competencias en IA y accesibilidad.</p>
+     <p class="home-study-status" data-observatory-study="ET.3" data-preparation="false">Sin resultados publicados.</p>
+     <details class="observatory-results" data-results-study="ET.3">
+      <summary class="button outline">Ver resultados de IA y accesibilidad</summary>
+      <p class="observatory-results-status" role="status" aria-atomic="true"></p>
+      <div class="observatory-results-content"></div>
+     </details>
+    </article>
+  </div>
+ </section>
+</main><footer class="footer">
+ <div class="container footer-row">
+  <div><strong>Investigar Accesibilidad Digital</strong></div>
+  <nav class="portal-footer-links" aria-label="Enlaces del pie de página">
+   <a href="accesibilidad.html">Accesibilidad</a>
+   <a href="sobre-el-proyecto.html#contacto">Contacto</a>
+  </nav>
+ </div>
+ <div class="container footer-institutions">
+  <a class="footer-institution" href="https://www.udl.cat/">
+   <span class="footer-institution-logo"><img src="assets/logo-udl.png" width="4629" height="3642" alt="" loading="lazy" decoding="async"></span>
+   <span class="footer-institution-name" lang="ca">Universitat de Lleida</span>
+  </a>
+  <a class="footer-institution" href="https://griho.udl.cat/">
+   <span class="footer-institution-logo"><img src="assets/logo-griho.png" width="335" height="255" alt="" loading="lazy" decoding="async"></span>
+   <span class="footer-institution-name">Grupo de Investigación en Interacción Persona-Ordenador e Integración de Datos</span>
+  </a>
+ </div>
+</footer>
+
+<script src="observatorio-catalogo.js" defer></script>
+<script src="mobile-nav.js?v=secciones-5"></script>
+<nav class="mobile-bottom-nav" aria-label="Navegación móvil principal">
+ <a href="index.html" data-mobile-item="inicio"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Inicio</span></a>
+ <a href="estudios.html" data-mobile-item="estudios"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5v-1h6v1M9 11h6M9 15h4"/></svg></span><span>Estudios</span></a>
+ <a href="observatorio.html" data-mobile-item="observatorios" aria-current="page"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 20h18M5 17v-6h4v6M10 17V5h4v12M15 17V9h4v8"/><path d="M5 11h4M10 5h4M15 9h4"/></svg></span><span>Observatorios</span></a>
+ <a href="sobre-el-proyecto.html" data-mobile-item="proyecto"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6a9 9 0 0 0-9-2v15a9 9 0 0 1 9 2 9 9 0 0 1 9-2V4a9 9 0 0 0-9 2v15"/></svg></span><span>Sobre el proyecto</span></a>
+
+ </nav></body></html>
