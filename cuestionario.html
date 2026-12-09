@@ -16,6 +16,7 @@
     .survey-fields output { overflow-wrap: anywhere; }
   </style>
   <link rel="stylesheet" href="iad-cabecera.css">
+<link rel="stylesheet" href="ficha-resultados.css?v=1">
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -107,11 +108,14 @@
     <section id="fin" class="card" hidden>
       <h2 id="titulo-fin" tabindex="-1">¡Gracias por contribuir a la investigación!</h2>
       <p id="confirmacion" role="status"></p>
+   <nav id="iad-individual-nav" class="iad-ficha-nav" aria-label="Secciones de tus resultados" hidden><a href="#iad-individual-results">Resumen visual</a><a href="#final-responses-section">Respuestas enviadas</a></nav>
+   <section id="iad-individual-results" class="iad-ficha" hidden aria-labelledby="iad-individual-results-title"><h3 id="iad-individual-results-title">Resumen visual</h3><div id="iad-individual-summary"></div></section>
    <section id="final-responses-section" class="iad-final-responses" aria-labelledby="final-responses-title">
     <h3 id="final-responses-title">Tus respuestas</h3>
     <details id="final-responses-disclosure" class="review-section">
      <summary>Consultar las respuestas enviadas</summary>
-     <p>Puedes desplegar las categorías para consultar tus respuestas.</p>
+     <p id="final-responses-count">Tus respuestas se agrupan por dimensiones.</p>
+     <div id="iad-ficha-detail-controls" class="iad-ficha-controls" hidden><button id="iad-ficha-expand-all" class="button outline" type="button">Desplegar todas</button><button id="iad-ficha-collapse-all" class="button outline" type="button">Plegar todas</button></div>
      <button id="final-responses-toggle" class="button outline" type="button" aria-controls="final-responses-content" aria-expanded="false" hidden>Mostrar todas las respuestas</button>
      <p id="final-responses-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
      <div id="final-responses-content" class="review review-answers"></div>
@@ -168,7 +172,7 @@
     </div>
   </main>
   <script src="seguimiento-tiempo.js?v=1" defer></script>
-  <script src="cuestionario.js?v=2" defer></script>
+  <script src="ficha-resultados.js?v=1" defer></script><script src="cuestionario.js?v=4" defer></script>
 <nav class="mobile-bottom-nav" aria-label="Navegación móvil principal">
  <a href="index.html" data-mobile-item="inicio"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Inicio</span></a>
  <a href="estudios.html" data-mobile-item="estudios" aria-current="page"><span class="mobile-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5v-1h6v1M9 11h6M9 15h4"/></svg></span><span>Estudios</span></a>

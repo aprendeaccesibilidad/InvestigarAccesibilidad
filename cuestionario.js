@@ -517,9 +517,22 @@
  }
 
  function populateFinalResponses() {
+  if (['E4.1','ET.3'].includes(code) && window.IADFichaResultados) {
+   const includeConsultation=code==='ET.3' && consultation && Object.keys(formation).length>0;
+   const responseSet=includeConsultation?{...answers,...formation}:answers;
+   const extras=includeConsultation && instrument.optionalConsultation ? {sections:[instrument.optionalConsultation]} : undefined;
+   window.IADFichaResultados.render({studyId:code,instrument,answers:responseSet,countries,extras});
+   return;
+  }
   const target=$('final-responses-content');
-  const source=$('respuestas-revision');
   const hasSavedAnswers=Object.keys(consultation?formation:answers).length>0;
+  let source=$('respuestas-revision');
+  // Al recuperar la pantalla de gracias tras recargar, la vista de revisión aún no existe.
+  // Generarla desde el estado guardado permite consultar las respuestas también en ese caso.
+  if (hasSavedAnswers && (!source || !source.querySelector(':scope > details'))) {
+   renderReview(consultation?formation:answers);
+   source=$('respuestas-revision');
+  }
   const groups=source && hasSavedAnswers ? [...source.children].filter(node=>node.matches('details')).map(node=>{
    const clone=node.cloneNode(true); clone.open=false; return clone;
   }) : [];

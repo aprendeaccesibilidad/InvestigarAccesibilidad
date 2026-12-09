@@ -3,7 +3,7 @@
  const $ = id => document.getElementById(id);
  const base = 'datos/';
  const requested = new URLSearchParams(location.search).get('estudio');
- const id = ['E2','ET.2'].includes(requested) ? 'ET.2' : 'E3.1';
+ const id = requested === 'ET.2' ? 'ET.2' : 'E3.1';
  const oldIds = {'E3.1':'E1','ET.2':'E2'};
  const studyTitles = {
   'E1.1':'Perfil de usuario','E2.1':'Perfil académico','E3.1':'Profesionales','E4.1':'Organización',
@@ -758,6 +758,13 @@
  });
 
  function populateFinalResponses() {
+  if (study?.id==='E3.1' && window.IADFichaResultados) {
+   window.IADFichaResultados.render({studyId:'E3.1',instrument:study,answers,countries});
+   return;
+  }
+  const individual=document.getElementById('iad-individual-results');if(individual)individual.hidden=true;
+  const fichaControls=document.getElementById('iad-ficha-detail-controls');if(fichaControls)fichaControls.hidden=true;
+  const oldToggle=document.getElementById('final-responses-toggle');if(oldToggle)oldToggle.hidden=false;
   const target=$('final-responses-content');
   const source=$('study-review');
   const hasSavedAnswers=Object.keys(answers).length>0;
@@ -1035,7 +1042,7 @@
    } catch { endpoint = ''; }
   } final=completionData; countries=countryList; versions={'E3.1':study1.version,'ET.2':study2.version};
   if (!endpoint) { text('study-meta','Guardado no disponible'); text('study-status','La participación está deshabilitada hasta que se configure el servicio de guardado.'); return; }
-  if (requested && !['E1','E1.3','E3.1','E2','ET.2','final'].includes(requested)) {
+  if (requested && !['E3.1','ET.2','final'].includes(requested)) {
    if (Object.prototype.hasOwnProperty.call(studyTitles,requested)) {
     const title = studyTitles[requested];
     text('study-crumb',title);
