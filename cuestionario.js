@@ -17,6 +17,11 @@
  const answers = {}, formation = {};
  let sending = false;
  let previousCompletion=null;
+ const timingTracker = window.IADSeguimientoTiempo.create({
+  root:$('formulario'),
+  enabled:()=>!$('preguntas').hidden && !sending,
+  onTick:()=>{ if (draftKey && !$('preguntas').hidden) saveDraft(); },
+ });
  const el = (tag,text,attrs={}) => {
   const node=document.createElement(tag);
   node.textContent=text || '';
@@ -59,7 +64,7 @@
   const active=document.activeElement;
   if (!$('preguntas').hidden && $('preguntas').contains(active) && active.id) lastFocusId=active.id;
   storeState({view:'preguntas',index,furthest,consultation,answers,formation,edition,personalCode,organizationCode,
-   submissionId,submissionProof,consultationId,fixedRequest,focusId:lastFocusId});
+   submissionId,submissionProof,consultationId,fixedRequest,timing:timingTracker.serialized(),focusId:lastFocusId});
  }
  document.addEventListener('focusin',event=>{
   if (draftKey && !$('preguntas').hidden && $('preguntas').contains(event.target) && event.target.id) {
@@ -109,6 +114,7 @@
   submissionProof=saved.submissionProof || submissionProof;
   consultationId=saved.consultationId || consultationId;
   fixedRequest=saved.fixedRequest;
+  timingTracker.restore(saved.timing);
   sections=questionnaireSections();
   const values=consultation?formation:answers;
   index=Number.isInteger(saved.index) ? Math.min(sections.length-1,Math.max(0,saved.index)) : 0;
@@ -125,6 +131,7 @@
   else if (consultation) status.textContent='Has retomado la consulta formativa.';
   if (status.textContent) status.dataset.restored='true';
   render({restoreFocusId:lastFocusId});
+  timingTracker.start(saved.timing?.startedAt);
   return true;
  }
 
@@ -582,6 +589,7 @@
   index=0;
   furthest=0;
   render();
+  timingTracker.start();
  });
  $('codigo-organizacion').addEventListener('input',()=>{
   organizationCode=$('codigo-organizacion').value.trim();
@@ -617,6 +625,7 @@
   $('formulario').setAttribute('aria-busy','true');
   $('estado-envio').hidden=false;
   try {
+   const metadata=timingTracker.metadata();
    if (!fixedRequest && !consultation) {
     organizationCode=$('codigo-organizacion').value.trim();
     $('codigo-organizacion').removeAttribute('aria-invalid');
@@ -624,9 +633,9 @@
     edition=(await send({kind:'edition',studyId:code,version:instrument.version})).edition;
    }
    fixedRequest ||= consultation ?
-    {kind:'consulta-formativa',consultationId,studyId:code,version:instrument.version,consent:true,answers:structuredClone(formation)} :
+    {kind:'consulta-formativa',consultationId,studyId:code,version:instrument.version,consent:true,answers:structuredClone(formation),metadata} :
     {kind:'study',studyId:code,version:instrument.version,edition,submissionId,submissionProof,consent:true,
-     personalCode,organizationCode,answers:structuredClone(answers)};
+     personalCode,organizationCode,answers:structuredClone(answers),metadata};
    saveDraft();
    const result=await send(fixedRequest);
    fixedRequest=null;
@@ -662,7 +671,9 @@
   sections=questionnaireSections();
   index=0;
   furthest=0;
+  timingTracker.reset();
   render();
+  timingTracker.start();
  });
  async function start() {
   if (!Object.prototype.hasOwnProperty.call(files,code)) throw new Error('El cuestionario solicitado no está disponible.');
@@ -690,7 +701,7 @@
   $('descripcion').textContent=study.description;
   $('cuestionario-miga').textContent=title;
   $('cuestionario-meta').textContent='Estudio activo · '+study.durationMinutes+' minutos estimados';
-  const notice='Las respuestas se envían al sistema de investigación. No solicitamos tu nombre ni una cuenta de Google. Se genera un código personal seudónimo para vincular participaciones. Los correos opcionales se guardan por separado y el Observatorio publica resultados agregados.';
+  const notice='Las respuestas se envían al sistema de investigación. No solicitamos tu nombre ni una cuenta de Google. Se genera un código personal seudónimo para vincular participaciones. Para analizar la participación también registramos la fecha y hora de inicio y fin, las duraciones, el tipo de dispositivo, la familia del navegador y el idioma del cuestionario. Los correos opcionales se guardan por separado y el Observatorio publica resultados agregados.';
   const contact=el('p',privacy.contactText);
   contact.append(el('a',privacy.contactLabel,{href:'mailto:'+privacy.contactEmail}),'.');
   $('cuestionario-privacidad').replaceChildren(el('p',notice),...privacy.paragraphs.map(text=>el('p',text)),contact);

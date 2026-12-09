@@ -121,71 +121,16 @@
   return q.type === 'country' ? [...q.options, ...countries] : q.options || [];
  }
 
- const idleLimitMs = 60000;
- let timing = {startedAt:null,activeMs:0,caseMs:{}};
- let lastSample = null;
- let lastInteraction = null;
-
- function measureActivity(now = performance.now()) {
-  if (lastSample === null || lastInteraction === null) return;
-  const elapsed = Math.max(0,Math.min(now,lastInteraction + idleLimitMs)-lastSample);
-  timing.activeMs += elapsed;
-  const caseId = groups[step]?.dataset.caseId;
-  if (caseId) timing.caseMs[caseId] = (timing.caseMs[caseId] || 0) + elapsed;
-  lastSample = now;
- }
-
- function interact() {
-  if (!started || sending || document.hidden || !document.hasFocus()) return;
-  const now = performance.now();
-  measureActivity(now);
-  lastSample = now;
-  lastInteraction = now;
- }
-
- function pauseActivity() {
-  measureActivity();
-  lastSample = null;
-  lastInteraction = null;
-  persist();
- }
-
- for (const event of ['pointerdown','keydown','input','wheel','touchmove','play']) {
-  $('study-wizard').addEventListener(event,interact,{capture:true,passive:true});
- }
- window.addEventListener('blur',pauseActivity);
- window.addEventListener('focus',interact);
- window.addEventListener('pagehide',pauseActivity);
- window.addEventListener('pageshow',interact);
- document.addEventListener('visibilitychange',() => {
-  if (document.hidden) pauseActivity();
-  else interact();
+ const timingTracker = window.IADSeguimientoTiempo.create({
+  root:$('study-wizard'),
+  enabled:()=>started && !sending,
+  getSegment:()=>groups[step]?.dataset.caseId || '',
+  onTick:()=>persist(),
  });
- setInterval(() => {
-  if (!started || lastSample === null) return;
-  measureActivity();
-  persist();
- },10000);
 
- function participationMetadata() {
-  measureActivity();
-  const agent = navigator.userAgent;
-  const browser = [
-   ['Edge',/Edg(?:A|iOS)?\//], ['Opera',/OPR\/|OPiOS\//], ['Samsung Internet',/SamsungBrowser\//],
-   ['Firefox',/Firefox\/|FxiOS\//], ['Chrome',/Chrome\/|CriOS\//], ['Safari',/Safari\//]
-  ].find(([,pattern])=>pattern.test(agent))?.[0] || 'Otro';
-  const tablet = /iPad|Tablet/i.test(agent) || /Android/i.test(agent) && !/Mobile/i.test(agent) ||
-   /Macintosh/i.test(agent) && navigator.maxTouchPoints > 1;
-  const device = tablet ? 'Tableta' : /Mobi|iPhone|iPod|Android/i.test(agent) ? 'Móvil' :
-   /Windows|Macintosh|Linux|CrOS/i.test(agent) ? 'Ordenador' : 'Otro';
-  return {
-   startedAt:timing.startedAt,
-   finishedAt:new Date().toISOString(),
-   activeSeconds:Math.floor(timing.activeMs / 1000),
-   caseSeconds:Object.fromEntries(Object.entries(timing.caseMs).map(([key,ms])=>[key,Math.floor(ms/1000)])),
-   device,browser,language:document.documentElement.lang
-  };
- }
+ function interact() { timingTracker.interact(); }
+ function pauseActivity() { timingTracker.pause(); persist(); }
+ function participationMetadata() { return timingTracker.metadata(); }
 
  function hasDraftAnswers() {
   return [...controls.values()].some(({q,field})=>{
@@ -205,7 +150,7 @@
   const active=document.activeElement;
   if (!$('study-wizard').hidden && $('study-wizard').contains(active) && active.id) lastFocusId=active.id;
   if (!hasDraftAnswers() && !fixedRequest && !studySent) { remove(draftKey); return; }
-  if (!write(draftKey, {layout:3, step, furthest, answers, reused, timing, submissionId, submissionProof, edition, personalCode, organizationCode, fixedRequest, contactDraft, studySent,focusId:lastFocusId})) {
+  if (!write(draftKey, {layout:3, step, furthest, answers, reused, timing:timingTracker.serialized(), submissionId, submissionProof, edition, personalCode, organizationCode, fixedRequest, contactDraft, studySent,caseFeedback,focusId:lastFocusId})) {
    text('study-status','El navegador no permite guardar el borrador. Mantén esta página abierta para conservar tus respuestas.');
   }
  }
@@ -880,7 +825,7 @@
   text('study-status','');
   if (id==='ET.2') {
    remove(commonKey('ET.2'));
-   if (endpoint) write('iad:fase1:completado:ET.2:'+study.version,{answers:structuredClone(answers),organizationCode});
+   if (endpoint) write('iad:fase1:completado:ET.2:'+study.version,{answers:structuredClone(answers),organizationCode,caseFeedback});
    completion();
    return;
   }
@@ -971,8 +916,8 @@
   organizationCode = $('iad-organization').value.trim();
   if (study.caseInstructions) answers[study.caseInstructions.confirmation.id] = true;
   if (!write(idKey,participant)) text('study-status','Este navegador bloquea el almacenamiento local. Mantén la página abierta para conservar tus respuestas.');
-  timing.startedAt ||= new Date().toISOString();
   started=true;
+  timingTracker.start();
   interact();
   agreement.removeAttribute('aria-invalid');text('consent-error','');
   view('study-wizard');showStep(step);
@@ -1025,6 +970,7 @@
     }
     const result = await send(fixedRequest);
     if (result.submissionId !== submissionId) throw new Error('La aplicación de guardado debe actualizarse antes de confirmar este envío.');
+    if (id === 'ET.2') caseFeedback = result.caseFeedback || null;
     studySent = true;
     if (result.personalCode) write(personalStorage,result.personalCode);
     write(latestSubmissionKey(id),submissionId);
@@ -1118,6 +1064,7 @@
    if (previousCompletion) {
     if (previousCompletion.answers) answers=previousCompletion.answers;
     organizationCode=previousCompletion.organizationCode || '';
+    caseFeedback=previousCompletion.caseFeedback || null;
     studySent=true;
    }
   }
@@ -1137,7 +1084,8 @@
    studySent = draft.studySent === true;
    const offset = id==='ET.2' && draft.layout!==2 && draft.layout!==3 ? 1 : 0;
    step = Math.max(0,(draft.step || 0)-offset);
-   if (draft.timing) timing = draft.timing;
+   if (draft.timing) timingTracker.restore(draft.timing);
+   if (draft.caseFeedback) caseFeedback = draft.caseFeedback;
    furthest=Math.min(99,Math.max(0,(draft.furthest || draft.step || 0)-offset));
    lastFocusId=draft.focusId || '';
   }
@@ -1178,7 +1126,7 @@
   if (draft && !restoringDraft) {
    remove(draftKey);
    answers={}; reused={}; step=0; furthest=0;
-   timing={startedAt:null,activeMs:0,caseMs:{}};
+   timingTracker.reset();
    fixedRequest=null; contactDraft=null; studySent=false;
    personalCode=''; organizationCode=''; edition='';
    $('iad-organization').value='';
@@ -1186,8 +1134,7 @@
    refresh();
   }
   if (restoringDraft && location.hash!=='#privacidad') {
-   timing.startedAt ||= new Date().toISOString();
-   started=true;interact();view('study-wizard');showStep(step,{restoreFocus:true});
+   started=true;timingTracker.start();interact();view('study-wizard');showStep(step,{restoreFocus:true});
    text('study-status',draftMessage());
   } else {
    view('study-introduction');
