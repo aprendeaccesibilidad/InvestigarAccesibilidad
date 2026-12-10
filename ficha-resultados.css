@@ -94,3 +94,38 @@
   .iad-ficha-controls { display: none; }
   .iad-ficha-card,.iad-ficha-dimension { break-inside: avoid; }
 }
+
+/* Radar descriptivo: el SVG se complementa siempre con la tabla de datos. */
+.iad-ficha-radar-card { margin-block: 1rem 1.5rem; padding: clamp(1rem, 3vw, 1.5rem); border: 2px solid #830051; border-radius: 14px; background: #fff; }
+.iad-ficha-radar-card > h4 { margin: 0 0 .4rem; color: #4b1438; font-size: 1.2rem; }
+.iad-radar { margin: .5rem 0 0; }
+.iad-radar-caption { display: grid; gap: .25rem; max-width: 75ch; }
+.iad-radar-title { font-size: 1.1rem; }
+.iad-radar-description,.iad-radar-missing { color: #433843; }
+.iad-radar-svg { display: block; width: min(100%, 38rem); height: auto; margin: .5rem auto; overflow: visible; }
+.iad-radar-grid { fill: none; stroke: #8e828a; stroke-width: 1.2; }
+.iad-radar-axis { stroke: #6b5d66; stroke-width: 1.4; }
+.iad-radar-axis-label { fill: #171217; font: 600 12px system-ui, sans-serif; }
+.iad-radar-series { fill-opacity: .12; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.iad-radar-point { stroke: #fff; stroke-width: 1.5; }
+.iad-radar-legend { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; margin: .5rem 0 1rem; padding: 0; list-style: none; }
+.iad-radar-legend-item { display: inline-flex; align-items: center; gap: .5rem; font-weight: 650; }
+.iad-radar-legend-marker { width: 1.4rem; height: .25rem; border-block: 3px solid var(--radar-series-color, #830051); }
+.iad-radar-legend-marker.is-square { width: .65rem; height: .65rem; border: 2px dashed var(--radar-series-color, #174e69); }
+.iad-radar-missing { padding: .65rem .8rem; border-inline-start: .25rem solid #830051; background: #fbf5f9; }
+.iad-radar-table { margin-block-end: .5rem; }
+.iad-case-stats { display: grid; grid-template-columns: minmax(9rem, .8fr) minmax(12rem, 1.2fr); gap: .35rem; margin: .75rem 0 1rem; }
+.iad-case-stats dt,.iad-case-stats dd { margin: 0; padding: .6rem .75rem; border: 1px solid #8e828a; }
+.iad-case-stats dt { background: #fbf5f9; font-weight: 700; }
+.iad-case-stats dd { font-weight: 650; }
+@media (max-width: 520px) {
+ .iad-radar-axis-label { font-size: 11px; }
+ .iad-radar-svg { width: 100%; }
+}
+@media (forced-colors: active) {
+ .iad-ficha-radar-card,.iad-radar-grid,.iad-radar-axis,.iad-radar-series,.iad-radar-point,.iad-radar-legend-marker { forced-color-adjust: auto; }
+ .iad-radar-grid,.iad-radar-axis { stroke: CanvasText; }
+ .iad-radar-axis-label { fill: CanvasText; }
+ .iad-radar-series { fill: Canvas; stroke: Highlight; }
+ .iad-radar-point { fill: Highlight; stroke: Canvas; }
+}

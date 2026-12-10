@@ -716,11 +716,14 @@
    title.append(el('span',String(index+1),{class:'case-feedback-number','aria-hidden':'true'}),el('span','Caso '+(index+1)+': ',{class:'sr-only'}),item.title);
    copy.append(title);
    const outcome=el('p','',{class:'case-feedback-outcome'});
-   const iconType=item.isCorrect?'pass':'fail';
-   outcome.append(el('span',optionIcons[iconType],{
+   const responseValue=answers[item.questionId];
+   const answered=(caseItem?.questions||[]).find(question=>question.id===item.questionId)?.options?.some(option=>option.id===responseValue)===true;
+   const iconType=answered?(item.isCorrect?'pass':'fail'):'insufficient';
+   const outcomeText=answered?(item.isCorrect?'Tu respuesta fue correcta':'Tu respuesta fue incorrecta'):'Este caso no tiene una respuesta válida registrada.';
+   outcome.append(el('span',optionIcons[iconType]||optionIcons.insufficient,{
     class:'study-option-icon study-option-icon--'+iconType,'aria-hidden':'true'
-   }),item.isCorrect?'Tu respuesta fue correcta':'Tu respuesta fue incorrecta');
-   copy.append(el('p','Tu respuesta fue: '+item.selectedLabel),outcome);
+   }),outcomeText);
+   copy.append(el('p','Tu respuesta fue: '+(answered?item.selectedLabel:'Sin respuesta')),outcome);
    if (!item.isCorrect) copy.append(el('p','Respuesta esperada: '+item.correctLabel));
    const wcagTitles={
     '1.1.1':'Contenido no textual',
@@ -758,8 +761,8 @@
  });
 
  function populateFinalResponses() {
-  if (study?.id==='E3.1' && window.IADFichaResultados) {
-   window.IADFichaResultados.render({studyId:'E3.1',instrument:study,answers,countries});
+  if (['E3.1','ET.2'].includes(study?.id) && window.IADFichaResultados) {
+   window.IADFichaResultados.render({studyId:study.id,instrument:study,answers,countries,caseFeedback});
    return;
   }
   const individual=document.getElementById('iad-individual-results');if(individual)individual.hidden=true;
@@ -1104,7 +1107,7 @@
   heading('study-title',title);text('study-description',study.description);
   text('study-meta','Estudio activo · '+study.durationMinutes+' minutos estimados');
   text('study-notice',study.introNotice || 'La participación es voluntaria. Puedes retomar un borrador desde este navegador.');
-  $('privacy-copy').append(el('p','El borrador se conserva en esta pestaña. No solicitamos tu nombre ni una cuenta de Google. Se genera un código personal seudónimo para vincular tus participaciones; las respuestas y los correos opcionales se guardan por separado en Google Sheets con acceso restringido al equipo de investigación. El Observatorio publica resultados agregados y reserva los grupos pequeños para proteger la privacidad.'));
+  $('privacy-copy').append(el('p','El borrador se conserva en esta pestaña. No solicitamos tu nombre ni una cuenta de Google. Se genera un código personal seudónimo para vincular tus participaciones; las respuestas y los correos opcionales se guardan por separado en Google Sheets con acceso restringido al equipo de investigación. El Observatorio publica resultados agregados por pregunta, incluso cuando hay pocas respuestas. No muestra respuestas individuales; las categorías pequeñas pueden permitir inferencias sobre grupos reducidos.'));
   const timingNotice = 'Para analizar la participación registramos la fecha y hora de inicio y fin, las duraciones, el tipo de dispositivo, la familia del navegador y el idioma del cuestionario.';
   if (id==='E3.1') $('privacy-copy').append(el('p',timingNotice));
   else $('privacy-copy').append(el('p',timingNotice+' En Casos WCAG también registramos el tiempo activo de cada caso.'));
