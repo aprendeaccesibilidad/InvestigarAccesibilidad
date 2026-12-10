@@ -435,7 +435,7 @@
  }
 
  function showStep(index,{focusQuestion=false,restoreFocus=false}={}) {
-  measureActivity();
+  interact();
   step=index;
   furthest=Math.max(index,furthest);
   for (const [i, item] of groups.entries()) {
