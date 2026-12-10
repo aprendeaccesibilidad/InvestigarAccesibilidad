@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const definitions = {
-  "E1": [
+  "E3.1": [
     {
       "id": "S2",
       "title": "Perfil",
@@ -375,7 +375,7 @@ const definitions = {
       ]
     }
   ],
-  "E2": [
+  "ET.2": [
     {
       "id": "S2",
       "title": "Perfil",
@@ -971,7 +971,7 @@ const definitions = {
 const $ = id => document.getElementById(id);
 const fmt = new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
 const finite = n => typeof n === 'number' && Number.isFinite(n);
-const show = (n,s='') => finite(n)?fmt.format(n)+s:'No disponible';
+const show = (n,s='') => finite(n)?fmt.format(n)+s:'—';
 const e = (tag,text,cls) => {const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const country = new Intl.DisplayNames(['es'],{type:'region'});
 function label(q,key){return q.options[key] || (q.type==='country' && /^[A-Z]{2}$/.test(key)?country.of(key):key);}
@@ -980,18 +980,19 @@ function bar(parent,title,n,max=100,suffix='%'){
  if(finite(n)){const track=e('div',undefined,'oa-track'),fill=e('div',undefined,'oa-fill');track.setAttribute('aria-hidden','true');fill.style.width=Math.max(0,Math.min(100,n/max*100))+'%';track.append(fill);row.append(track);}parent.append(row);
 }
 function table(parent,rows){const d=e('details',undefined,'oa-table');d.append(e('summary','Consultar datos en formato tabla'));const wrap=e('div',undefined,'oa-table-wrap'),t=e('table'),head=e('thead'),tr=e('tr');t.append(e('caption','Distribución de respuestas'));['Respuesta','Número','Porcentaje'].forEach(v=>{const h=e('th');h.scope='col';if(v==='Número'||v==='Porcentaje'){h.append(e('span',v,'oa-table-long'),e('span',v==='Número'?'N':'%','oa-table-short'));h.lastElementChild.setAttribute('aria-hidden','true');}else h.textContent=v;tr.append(h);});head.append(tr);t.append(head);const body=e('tbody');for(const r of rows){const line=e('tr');r.forEach((v,i)=>{const c=e(i?'td':'th',v);if(!i)c.scope='row';line.append(c);});body.append(line);}t.append(body);wrap.append(t);d.append(wrap);parent.append(d);}
-function question(parent,q,data){const card=e('article',undefined,'oa-panel');card.id='pregunta-'+q.id;card.append(e('h4',q.id+'. '+q.text));if(!data){card.append(e('p','Datos no disponibles o reservados por privacidad.'));parent.append(card);return;}
+function question(parent,q,data){const card=e('article',undefined,'oa-panel');card.id='pregunta-'+q.id;card.append(e('h4',q.id+'. '+q.text));if(!data){card.append(e('p','Respuestas: 0 datos.','oa-note'));parent.append(card);return;}
  card.append(e('p','Respuestas: '+show(data.n),'oa-note'));
  if(finite(data.mean))card.append(e('p','Media: '+show(data.mean,' / 5')));
- if(q.type==='text'||!data.counts){card.append(e('p','Distribución no publicada.','oa-note'));parent.append(card);return;}
+ if(q.type==='text'){card.append(e('p','Las respuestas abiertas no se muestran en este observatorio.','oa-note'));parent.append(card);return;}
+ if(!data.counts){card.append(e('p','0 datos en las categorías.','oa-note'));parent.append(card);return;}
  const rows=[];for(const [key,n] of Object.entries(data.counts)){if(!finite(n)||!finite(data.n)||data.n<=0)continue;const pc=100*n/data.n;const name=label(q,key);bar(card,name,pc);rows.push([name,show(n),show(pc,'%')]);}
  if(rows.length)table(card,rows);else card.append(e('p','No hay categorías publicables.'));
- if(data.partial)card.append(e('p','Algunas categorías están reservadas por privacidad.','oa-note'));if(q.type==='multiple')card.append(e('p','Selección múltiple: los porcentajes pueden superar el 100 %.','oa-note'));parent.append(card);
+ if(data.partial)card.append(e('p','Algunos recuentos no están disponibles en esta publicación.','oa-note'));if(q.type==='multiple')card.append(e('p','Selección múltiple: los porcentajes pueden superar el 100 %.','oa-note'));parent.append(card);
 }
-function render(snapshot,id,profileKey='all'){if(profileKey!=='all')snapshot={...snapshot,aciertosE2:null};const allStudy=snapshot.studies[id];const study=profileKey==='all'?allStudy:allStudy?.byProfile?.[profileKey];const qs=study?.questions||{}, profile=id==='E1', k=$('results-kpis'),root=$(profile?'profile-questions':'wcag-questions'),links=$(profile?'profile-results-links':'wcag-results-links'),info=$(profile?'profile-infographic':'wcag-infographic');
+function render(snapshot,id,profileKey='all'){if(profileKey!=='all')snapshot={...snapshot,aciertosET2:null};const allStudy=snapshot.studies[id];const study=profileKey==='all'?allStudy:allStudy?.byProfile?.[profileKey];const qs=study?.questions||{}, profile=id==='E3.1', k=$('results-kpis'),root=$(profile?'profile-questions':'wcag-questions'),links=$(profile?'profile-results-links':'wcag-results-links'),info=$(profile?'profile-infographic':'wcag-infographic');
  const date=new Date(snapshot.generatedAt),status=$('results-status');status.className='oa-publication-date';status.replaceChildren();if(finite(date.getTime())){status.append(e('span','Última actualización'));const time=e('time',new Intl.DateTimeFormat('es-ES',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Madrid'}).format(date));time.dateTime=date.toISOString();status.append(time);}else status.textContent='Resultados cargados.';
  for(const n of [k,root,links,info])if(n)n.replaceChildren();
- if(!study||!finite(study.total)||study.total<=0){k.append(e('p',profileKey==='all'?'No hay datos.':'No hay datos para este perfil o están reservados por privacidad.'));if(typeof window.renderObservatorioAciertos==='function')window.renderObservatorioAciertos({...snapshot,aciertosE2:null,studies:{...snapshot.studies,[id]:study||{questions:{}}}});return;}
+ if(!study||!finite(study.total)||study.total<=0){const message=!allStudy?'Aún no hay resultados publicados.':profileKey!=='all'?'Aún no hay respuestas para este perfil.':'Aún no hay respuestas elegibles publicadas.';k.append(e('p',message));if(typeof window.renderObservatorioAciertos==='function')window.renderObservatorioAciertos({...snapshot,aciertosET2:null,studies:{...snapshot.studies,[id]:study||{questions:{}}}});return;}
  const card=e('div',undefined,'oa-top-card');const value=e('p',show(study.total),'oa-participant-number');value.style.fontSize='2rem';value.style.fontWeight='700';value.style.margin='.4rem 0';card.append(e('strong','Participantes'),value);const situation=qs.P02;
  const breakdown=e('dl',undefined,'oa-participant-breakdown');
  for(const [key,title] of [['o02','Profesionales'],['o01','Estudiantes'],['o03','Docentes o investigadores']]){
@@ -1015,7 +1016,7 @@ function render(snapshot,id,profileKey='all'){if(profileKey!=='all')snapshot={..
    const heading=e('li',undefined,'oa-case-menu-heading');const link=e('a','Casos WCAG');link.href='#casos-wcag';heading.append(link);caseList=e('ul');heading.append(caseList);links.append(heading);
   }
   if(caseIndex>=0){
-   caseList.append(li);const q=group.questions[0];const c=snapshot.aciertosE2?.version==='1.5'?snapshot.aciertosE2.casos?.find(x=>x.id===group.id):null;
+   caseList.append(li);const q=group.questions[0];const c=snapshot.aciertosET2?.version==='1.5'?snapshot.aciertosET2.casos?.find(x=>x.id===group.id):null;
    const panel=e('article',undefined,'oa-panel');panel.id='pregunta-'+q.id;
    const views=caseImages[group.id];
    if(views){const picture=e('picture',undefined,'oa-case-picture');const source=e('source');source.media='(max-width: 767px)';source.srcset=views.mobile.src;const img=e('img');img.src=views.desktop.src;img.alt=views.desktop.alt;img.loading='lazy';img.decoding='async';picture.append(source,img);panel.append(picture);}
@@ -1031,18 +1032,18 @@ function render(snapshot,id,profileKey='all'){if(profileKey!=='all')snapshot={..
      rows.push([label,show(n),show(pc,'%')]);
     }
     table(panel,rows);
-   }else panel.append(e('p','Datos de aciertos no disponibles o reservados por privacidad.','oa-note'));
+   }else panel.append(e('p','0 datos de aciertos publicados.','oa-note'));
    section.append(panel);caseSection.append(section);
   }else{links.append(li);for(const q of group.questions)question(section,q,qs[q.id]);root.append(section);}
  }
- if(profile&&info){for(const qid of ['P06','P09','P14']){const q=definitions.E1.flatMap(g=>g.questions).find(x=>x.id===qid);question(info,q,qs[qid]);const last=info.lastElementChild;last.id='resumen-'+qid;}}
+ if(profile&&info){for(const qid of ['P06','P09','P14']){const q=definitions['E3.1'].flatMap(g=>g.questions).find(x=>x.id===qid);question(info,q,qs[qid]);const last=info.lastElementChild;last.id='resumen-'+qid;}}
 
- if(typeof window.renderObservatorioAciertos==='function'){try{const filteredSnapshot={...snapshot,studies:{...snapshot.studies,[id]:study}};if(profileKey!=='all')filteredSnapshot.aciertosE2=null;window.renderObservatorioAciertos(filteredSnapshot);}catch(err){console.error('Error al representar indicadores adicionales',err);}}
+ if(typeof window.renderObservatorioAciertos==='function'){try{const filteredSnapshot={...snapshot,studies:{...snapshot.studies,[id]:study}};if(profileKey!=='all')filteredSnapshot.aciertosET2=null;window.renderObservatorioAciertos(filteredSnapshot);}catch(err){console.error('Error al representar indicadores adicionales',err);}}
 }
 async function load() {
  const status = $('results-status');
  if (!status) return;
- const id = $('profile-questions') ? 'E1' : 'E2';
+ const id = $('profile-questions') ? 'E3.1' : 'ET.2';
  status.textContent = 'Cargando los resultados…';
  const controller = new AbortController();
  const request = {signal:controller.signal, cache:'no-store', credentials:'omit'};
@@ -1065,11 +1066,21 @@ async function load() {
   const result = await response.json();
   if (result.ok !== true) throw new Error('No hay resultados publicados.');
   const snapshot = {...result,
-   studies:{E1:result.studies['E3.1'],E2:result.studies['ET.2']},
-   versions:{E1:result.versions['E3.1'],E2:result.versions['ET.2']},
+   studies:result.studies,
+   versions:result.versions,
   };
   if (!snapshot.studies?.[id]) throw new Error('El JSON no contiene el estudio solicitado.');
-  if (!['1.5',...(id==='E1' ? ['0.2'] : [])].includes(snapshot.versions?.[id])) throw new Error('La versión de los datos no coincide con la versión 1.5.');
+  if (!['1.5',...(id==='E3.1' ? ['0.2'] : [])].includes(snapshot.versions?.[id])) throw new Error('La versión de los datos no coincide con la versión 1.5.');
+  const studyCode=id;
+  const sourceNotice=$('results-source');
+  const includedVersions=result.includedVersions?.[studyCode] || [];
+  const hasHistorical=(result.editionsIncluded?.[studyCode] || []).some(edition=>edition.historical);
+  if(sourceNotice && hasHistorical){
+   sourceNotice.hidden=false;
+   sourceNotice.textContent=includedVersions.length>1
+    ? 'El agregado reúne las versiones '+includedVersions.join(' y ')+' en las preguntas y opciones compatibles. Las preguntas añadidas en versiones posteriores solo incluyen sus respuestas disponibles.'
+    : 'El agregado incluye respuestas de una edición histórica, identificada como versión '+(includedVersions[0] || 'anterior')+'.';
+  }
   const filter = $('profile-filter');
   if (filter && !filter.dataset.bound) {
    filter.addEventListener('change', () => render(snapshot, id, filter.value));
