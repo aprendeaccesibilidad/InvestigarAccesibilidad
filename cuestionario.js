@@ -400,7 +400,7 @@
   stepRoute.replaceChildren(...steps.map(({i,answered,label})=>{
    const option=el('option',label,{value:String(i)});
    option.classList.toggle('has-answers',answered);
-   option.disabled=i>furthest || Boolean(fixedRequest && i!==index);
+   option.disabled=Boolean(fixedRequest && i!==index);
    return option;
   }));
   stepRoute.value=String(index);
@@ -411,7 +411,7 @@
    const button=el('button',label,{type:'button',class:'step-link'});
    if (answered) button.append(el('span',' (contiene respuestas)',{class:'sr-only'}));
    if (current) button.setAttribute('aria-current','step');
-   button.disabled=i>furthest || Boolean(fixedRequest && !current);
+   button.disabled=Boolean(fixedRequest && !current);
    button.addEventListener('click',()=>navigateToStep(i));
    step.append(button);
    return step;
@@ -423,7 +423,7 @@
  stepRoute.addEventListener('change',()=>navigateToStep(Number(stepRoute.value)));
 
  function navigateToStep(next) {
-  if (sending || fixedRequest || next===index || (next>index && !validate())) {
+  if (sending || fixedRequest || next===index) {
    stepRoute.value=String(index);
    return;
   }

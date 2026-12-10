@@ -459,7 +459,7 @@
    $('study-answers').append(messages,action);
   }
   const routeOption = (panel,i) => (i+(id==='ET.2'?0:1))+'. '+panel.dataset.short;
-  const routeLocked = i => i>furthest || (studySent && i<groups.length-2);
+  const routeLocked = i => studySent && i<groups.length-2;
   stepRoute.replaceChildren(...groups.map((panel,i)=>{
    const option=el('option',routeOption(panel,i),{value:String(i)});
    option.disabled=routeLocked(i);
