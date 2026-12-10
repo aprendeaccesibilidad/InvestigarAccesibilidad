@@ -19,10 +19,16 @@
   const titleNode=svgEl('title',{id:titleId});titleNode.textContent=title;svg.append(titleNode);
   const descNode=svgEl('desc',{id:descId});descNode.textContent=description||'Gráfico radar. Consulta la tabla equivalente para ver los valores exactos.';svg.append(descNode);
   const point=(index,r)=>{const angle=(-Math.PI/2)+(Math.PI*2*index/visibleAxes.length);return {x:cx+Math.cos(angle)*r,y:cy+Math.sin(angle)*r};};
-  for(let ring=1;ring<=4;ring++){
-   const fraction=ring/4,coords=visibleAxes.map((_,index)=>{const p=point(index,radius*fraction);return `${p.x},${p.y}`;}).join(' ');
+  const span=max-min;
+  const divisions=Number.isInteger(span)&&span>0&&span<=10?span:4;
+  for(let ring=1;ring<=divisions;ring++){
+   const fraction=ring/divisions,coords=visibleAxes.map((_,index)=>{const p=point(index,radius*fraction);return `${p.x},${p.y}`;}).join(' ');
    svg.append(svgEl('polygon',{points:coords,class:'iad-radar-grid'}));
+   const tick=svgEl('text',{x:cx+7,y:cy-radius*fraction,class:'iad-radar-scale-label','text-anchor':'start','dominant-baseline':'middle'});
+   tick.textContent=String(Number((min+span*fraction).toFixed(2)));svg.append(tick);
   }
+  const zeroTick=svgEl('text',{x:cx+7,y:cy-6,class:'iad-radar-scale-label','text-anchor':'start','dominant-baseline':'middle'});
+  zeroTick.textContent=String(min);svg.append(zeroTick);
   visibleAxes.forEach((axis,index)=>{
    const end=point(index,radius),label=point(index,labelRadius);
    svg.append(svgEl('line',{x1:cx,y1:cy,x2:end.x,y2:end.y,class:'iad-radar-axis'}));

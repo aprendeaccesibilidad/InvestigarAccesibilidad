@@ -104,6 +104,7 @@
 .iad-radar-description,.iad-radar-missing { color: #433843; }
 .iad-radar-svg { display: block; width: min(100%, 38rem); height: auto; margin: .5rem auto; overflow: visible; }
 .iad-radar-grid { fill: none; stroke: #8e828a; stroke-width: 1.2; }
+.iad-radar-scale-label { fill: #171217; font: 700 12px system-ui, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .iad-radar-axis { stroke: #6b5d66; stroke-width: 1.4; }
 .iad-radar-axis-label { fill: #171217; font: 600 12px system-ui, sans-serif; }
 .iad-radar-series { fill-opacity: .24; stroke-width: 3; vector-effect: non-scaling-stroke; }
