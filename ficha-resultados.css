@@ -106,7 +106,8 @@
 .iad-radar-grid { fill: none; stroke: #8e828a; stroke-width: 1.2; }
 .iad-radar-axis { stroke: #6b5d66; stroke-width: 1.4; }
 .iad-radar-axis-label { fill: #171217; font: 600 12px system-ui, sans-serif; }
-.iad-radar-series { fill-opacity: .12; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.iad-radar-series { fill-opacity: .24; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.iad-radar-partial-area { fill-opacity: .2; stroke: none; }
 .iad-radar-point { stroke: #fff; stroke-width: 1.5; }
 .iad-radar-legend { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; margin: .5rem 0 1rem; padding: 0; list-style: none; }
 .iad-radar-legend-item { display: inline-flex; align-items: center; gap: .5rem; font-weight: 650; }
@@ -123,9 +124,10 @@
  .iad-radar-svg { width: 100%; }
 }
 @media (forced-colors: active) {
- .iad-ficha-radar-card,.iad-radar-grid,.iad-radar-axis,.iad-radar-series,.iad-radar-point,.iad-radar-legend-marker { forced-color-adjust: auto; }
+ .iad-ficha-radar-card,.iad-radar-grid,.iad-radar-axis,.iad-radar-series,.iad-radar-partial-area,.iad-radar-point,.iad-radar-legend-marker { forced-color-adjust: auto; }
  .iad-radar-grid,.iad-radar-axis { stroke: CanvasText; }
  .iad-radar-axis-label { fill: CanvasText; }
  .iad-radar-series { fill: Canvas; stroke: Highlight; }
+ .iad-radar-partial-area { fill: Highlight; fill-opacity: .25; }
  .iad-radar-point { fill: Highlight; stroke: Canvas; }
 }

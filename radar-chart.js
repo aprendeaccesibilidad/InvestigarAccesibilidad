@@ -36,12 +36,13 @@
    const points=values.map((value,axisIndex)=>value===null||value<min||value>max?null:point(axisIndex,((value-min)/(max-min||1))*radius));
    const color=item.color||['#830051','#174e69','#805500'][index%3];
    if(complete){svg.append(svgEl('polygon',{points:points.map(p=>`${p.x},${p.y}`).join(' '),class:'iad-radar-series',fill:color,stroke:color,'stroke-dasharray':item.dash||'none'}));}
+   else points.forEach((from,index)=>{const to=points[(index+1)%points.length];if(!from||!to)return;svg.append(svgEl("path",{d:"M"+cx+","+cy+" L"+from.x+","+from.y+" L"+to.x+","+to.y+" Z",class:"iad-radar-partial-area",fill:color}));});
    points.forEach((p,axisIndex)=>{if(!p)return;const marker=index%2?svgEl('rect',{x:p.x-4,y:p.y-4,width:8,height:8,rx:1}):svgEl('circle',{cx:p.x,cy:p.y,r:4.5});marker.setAttribute('class','iad-radar-point');marker.setAttribute('fill',color);svg.append(marker);});
    renderedSeries.push({...item,color,values,complete});
   });
   figure.append(svg);
   const legend=el('ul','iad-radar-legend');renderedSeries.forEach((item,index)=>{const li=el('li','iad-radar-legend-item');const marker=el('span','iad-radar-legend-marker');marker.style.setProperty('--radar-series-color',item.color);if(index%2)marker.classList.add('is-square');li.append(marker,el('span','',item.label+(item.complete?'':' (con valores ausentes)')));legend.append(li);});figure.append(legend);
-  if(renderedSeries.some(item=>!item.complete))figure.append(el('p','iad-radar-missing','Hay valores ausentes o fuera de escala. Se muestran solo los puntos válidos; no se unen ni se cierra el polígono. La tabla conserva los valores disponibles.'));
+  if(renderedSeries.some(item=>!item.complete))figure.append(el('p','iad-radar-missing','Hay valores ausentes o fuera de escala. Se rellenan solo las áreas entre ejes consecutivos con datos; los huecos no se conectan ni se cierran artificialmente. La tabla conserva los valores disponibles.'));
   const wrap=el('div','iad-ficha-table-wrap');wrap.tabIndex=0;wrap.setAttribute('aria-label','Tabla de datos del gráfico '+title+'. Desplázate horizontalmente si no cabe en pantalla.');
   const table=document.createElement('table');table.className='iad-ficha-table iad-radar-table';table.append(el('caption','',`${title}. Escala de ${min} a ${max}.`));
   const thead=document.createElement('thead'),head=document.createElement('tr');const dimension=el('th','', 'Dimensión');dimension.scope='col';head.append(dimension);for(const item of renderedSeries){const th=el('th','',item.label);th.scope='col';head.append(th);}thead.append(head);table.append(thead);

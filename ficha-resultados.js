@@ -49,7 +49,7 @@
 
  const RADAR_AXES={
   'E3.1':{title:'Ámbitos de aprendizaje declarados',description:'Cada eje indica si se declaró haber aprendido ese ámbito: 1 significa seleccionado y 0 no seleccionado. No representa niveles de competencia.',min:0,max:1,topics:[['o01','Fundamentos'],['o02','WCAG y normativa'],['o04','Diseño'],['o05','Desarrollo'],['o06','Documentos'],['o07','Evaluación'],['o11','Tecnologías de apoyo']]},
-  'E4.1':{title:'Posicionamiento organizacional declarado',description:'Respuestas declaradas en una escala de 1 a 5. El gráfico no constituye un índice global ni un nivel formal de madurez.',min:1,max:5,questions:[['P09','Confianza en conocimientos organizacionales'],['P10','Importancia atribuida'],['P11','Prioridad actual'],['P14','Apoyo de la dirección']]},
+  'E4.1':{title:'Posicionamiento organizacional declarado',description:'Respuestas declaradas en una escala de 1 a 5. P09, P10 y P11 pertenecen a Sensibilización, percepción y motivaciones; P14 pertenece a Compromiso e implicación. No constituye un índice global ni un nivel formal de madurez.',min:1,max:5,questions:[['P09','Confianza en conocimientos organizacionales','Sensibilización, percepción y motivaciones'],['P10','Importancia atribuida','Sensibilización, percepción y motivaciones'],['P11','Prioridad actual','Sensibilización, percepción y motivaciones'],['P14','Apoyo de la dirección','Compromiso e implicación']]},
   'ET.3':{title:'Autonomía actual y deseada en IA y accesibilidad',description:'Comparación de niveles autodeclarados en las tareas A01–A12. Los valores NS, NI y las omisiones no se convierten en números.',min:1,max:5,current:'P08',desired:'P09'}
  };
  const CASE_CRITERIA=[
@@ -171,7 +171,7 @@
    if(valid){const topics=RADAR_AXES['E3.1'].topics;out.push({...RADAR_AXES['E3.1'],axes:topics.map(([id,label])=>{const option=question.options.find(item=>item.id===id);return {id,label,tableLabel:option?.label||label,value:selected.includes(id)?1:0};}),series:[{id:'declarado',label:'Respuesta declarada',values:Object.fromEntries(topics.map(([id])=>[id,selected.includes(id)?1:0]))}]});}
   }
   if(studyId==='E4.1'){
-   const spec=RADAR_AXES['E4.1'];out.push({...spec,axes:spec.questions.map(([id,label])=>({id,label,value:scoreValue(questions.get(id),answers[id])})),series:[{id:'posicionamiento',label:'Valor declarado (1–5)',values:Object.fromEntries(spec.questions.map(([id])=>[id,scoreValue(questions.get(id),answers[id])]))}]});
+   const spec=RADAR_AXES['E4.1'];out.push({...spec,axes:spec.questions.map(([id,label,group])=>({id,label,tableLabel:group+' · '+id+': '+label,value:scoreValue(questions.get(id),answers[id])})),series:[{id:'posicionamiento',label:'Valor declarado (1–5)',values:Object.fromEntries(spec.questions.map(([id])=>[id,scoreValue(questions.get(id),answers[id])]))}]});
   }
   if(studyId==='ET.3'){
    const current=questions.get('P08'),desired=questions.get('P09');
@@ -237,11 +237,7 @@
  function renderSummary(model,answers,countries){
   const root=document.getElementById('iad-individual-summary');if(!root)return;
   root.replaceChildren();if(!model.config||model.total===0){root.hidden=true;return;}root.hidden=false;
-  root.append(element('p','iad-ficha-note',model.config.note));
-  for(const chart of model.radars||[]){const card=element('section','iad-ficha-radar-card');card.append(element('h4','',chart.title));const mount=element('div','iad-radar-mount');card.append(mount);if(window.IADRadarChart)window.IADRadarChart.render({target:mount,title:chart.title,description:chart.description,min:chart.min,max:chart.max,axes:chart.axes,series:chart.series});if(model.studyId==='ET.2'&&model.caseSummary)renderCaseMetrics(card,model.caseSummary);root.append(card);}
-  if(model.stages.length){
-   for(const stage of model.stages){const blocks=element('section','iad-ficha-stage');let count=0;for(const block of stage.blocks){const holder=document.createDocumentFragment();renderBlock(holder,block,model,answers,countries,5);if(holder.childNodes.length){blocks.append(holder);count++;}}if(count){blocks.prepend(element('h4','iad-ficha-stage-title',stage.title));root.append(blocks);}}
-  }else for(const block of model.blocks){renderBlock(root,block,model,answers,countries);}
+  for(const chart of model.radars||[]){const card=element('section','iad-ficha-radar-card');const mount=element('div','iad-radar-mount');card.append(mount);if(window.IADRadarChart)window.IADRadarChart.render({target:mount,title:chart.title,description:chart.description,min:chart.min,max:chart.max,axes:chart.axes,series:chart.series});if(model.studyId==='ET.2'&&model.caseSummary)renderCaseMetrics(card,model.caseSummary);root.append(card);}
  }
  function renderCaseMetrics(parent,summary){
   const intro=element('p','iad-ficha-note','Aciertos basados en la corrección privada disponible tras registrar el envío. El denominador excluye los casos sin una respuesta válida.');parent.append(intro);
@@ -264,10 +260,10 @@
   const destination=document.getElementById('final-responses-content');if(!destination)return;
   destination.replaceChildren();const countNode=document.getElementById('final-responses-count');
   const dimensions=[];
-  for(const section of model.sections){const details=element('details','iad-ficha-dimension');const summary=document.createElement('summary');summary.append(element('span','',section.title),element('span','iad-ficha-count',section.count+' '+(section.count===1?'respuesta':'respuestas')));details.append(summary);
+  for(const section of model.sections){const details=element('details','iad-ficha-dimension');details.open=false;const summary=document.createElement('summary');summary.append(element('span','',section.title),element('span','iad-ficha-count',section.count+' '+(section.count===1?'respuesta':'respuestas')));details.append(summary);
    for(const item of section.questions)valueNodes(details,item);dimensions.push(details);destination.append(details);}
   if(countNode)countNode.textContent=model.total+' '+(model.total===1?'respuesta contestada':'respuestas contestadas')+' en '+dimensions.length+' '+(dimensions.length===1?'dimensión':'dimensiones')+'.';
-  const section=document.getElementById('final-responses-section');if(section)section.hidden=dimensions.length===0;
+  const section=document.getElementById('final-responses-section');if(section)section.hidden=dimensions.length===0;const disclosure=document.getElementById('final-responses-disclosure');if(disclosure)disclosure.open=false;
   const oldToggle=document.getElementById('final-responses-toggle');if(oldToggle)oldToggle.hidden=true;
   const controls=document.getElementById('iad-ficha-detail-controls');if(controls)controls.hidden=dimensions.length===0;
   const expand=document.getElementById('iad-ficha-expand-all'),collapse=document.getElementById('iad-ficha-collapse-all');
